@@ -87,6 +87,64 @@ export function object(j: number) {
         0,
         i * 0.029,
       );
+  } else if (j === 9 || j === 11) {
+    // Front profiles in the XY plane. The bridge has two raised spans.
+    const shape = new T.Shape();
+    if (j === 9) {
+      shape.moveTo(-0.95, 0);
+      for (const x of [-0.43, 0.43]) {
+        shape.lineTo(x - 0.33, 0);
+        shape.lineTo(x - 0.33, 0.56);
+        shape.quadraticCurveTo(x - 0.33, 0.72, x - 0.17, 0.72);
+        shape.lineTo(x + 0.17, 0.72);
+        shape.quadraticCurveTo(x + 0.33, 0.72, x + 0.33, 0.56);
+        shape.lineTo(x + 0.33, 0);
+      }
+      shape.lineTo(0.95, 0);
+      shape.lineTo(0.95, 0.94);
+      shape.lineTo(-0.95, 0.94);
+    } else {
+      shape.moveTo(-0.36, 0);
+      shape.lineTo(-0.1, 0);
+      shape.lineTo(-0.1, 0.37);
+      shape.lineTo(0.26, 0.37);
+      shape.lineTo(0.26, 0.58);
+      shape.lineTo(-0.1, 0.58);
+      shape.lineTo(-0.1, 0.78);
+      shape.lineTo(0.36, 0.78);
+      shape.lineTo(0.36, 1);
+      shape.lineTo(-0.36, 1);
+    }
+    shape.closePath();
+    add(
+      new T.ExtrudeGeometry(shape, {
+        depth: j === 9 ? 0.32 : 0.22,
+        bevelThickness: 0.018,
+        bevelSize: 0.018,
+        bevelSegments: 4,
+      }),
+      0,
+      0,
+    );
+  } else if (j === 10) {
+    lathe([
+      [0, 0],
+      [0.19, 0],
+      [0.19, 0.04],
+      [0.17, 0.07],
+      [0.085, 0.095],
+      [0.066, 0.13],
+      [0.066, 0.65],
+      [0.46, 0.65],
+      [0.46, 0.69],
+      [0.45, 0.73],
+      [0.42, 0.79],
+      [0.37, 0.85],
+      [0.3, 0.9],
+      [0.21, 0.95],
+      [0.1, 0.98],
+      [0, 0.99],
+    ]);
   } else {
     for (let i = -9; i <= 9; i++)
       add(

@@ -129,3 +129,21 @@ test("support gel and runtime scale with the batch, without setup or finishing t
   assert.equal(withPosts.layers, base.layers);
   assert.deepEqual(quote({ count: 0, heightSum: 0, base: 0, tip: 0 }), base);
 });
+
+import { object } from "./showcase";
+test("support examples have bed-accessible overhangs at their default densities", () => {
+  for (const [index, density] of [
+    [5, 22],
+    [9, 12],
+    [10, 12],
+    [11, 12],
+  ]) {
+    const geometry = object(index).center();
+    const transform = new Matrix4()
+      .makeRotationX(-Math.PI / 2)
+      .setPosition(0, geometry.boundingBox!.max.z, 0);
+    const { points } = sampleSupports(geometry, transform, density);
+    assert.ok(points.length > 0, "missing supports for example " + index);
+    geometry.dispose();
+  }
+});

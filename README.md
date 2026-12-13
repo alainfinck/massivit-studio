@@ -1,6 +1,6 @@
 # Massivit Studio — Massivit 1800
 
-Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. Models stay local. Optional Massi chat uses OpenRouter. Nine procedural objects are included. Drop STL or OBJ files in millimetres. Additional meshes can be dragged on the plate. Estimates and simulation cover the main object only. Sharing omits local meshes, copies and custom orientation. Machine geometry and motion are illustrative. Use PDF to open the browser print dialog.
+Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. Models stay local. Optional Massi chat uses OpenRouter. Twelve procedural objects are included. Pavilion, Bridge, Dome Lamp and Letter F open with orange preview supports enabled. The gallery uses the same sampling algorithm as the main scene. Drop STL or OBJ files in millimetres. Additional meshes can be dragged on the plate. Estimates and simulation cover the main object only. Sharing omits local meshes, copies and custom orientation. Machine geometry and motion are illustrative. Use PDF to open the browser print dialog.
 
 ## Development
 

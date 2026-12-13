@@ -435,7 +435,7 @@ $("png").onclick = () => {
   a.click();
 };
 let seq = 0;
-async function load(file, title, height) {
+async function load(file, title, height, density = "") {
   const id = ++seq;
   try {
     const next = await readModel(file);
@@ -457,6 +457,7 @@ async function load(file, title, height) {
     intro = false;
     $("slice").value = 1000;
     if (title === file.name) $("demo").selectedIndex = -1;
+    applySupportMode(density);
     originalHeight = next.size[2];
     setHeight(height || originalHeight);
     return true;
@@ -493,13 +494,25 @@ function geometry(j) {
   geo.rotateX(Math.PI / 2);
   return geo;
 }
-async function demo() {
+function applySupportMode(density: string) {
+  const active = ["12", "22", "36"].includes(density);
+  $("supports").classList.toggle("on", active);
+  $("supports").setAttribute("aria-pressed", String(active));
+  $("supportDensity").value = active ? density : "22";
+}
+async function demo(override?: string | null) {
+  const option = $("demo").selectedOptions[0];
   const geo = geometry($("demo").selectedIndex);
   const data = new STLExporter().parse(new T.Mesh(geo), { binary: true });
-  await load(new File([data], "demo.stl"), $("demo").value, 1500);
+  await load(
+    new File([data], "demo.stl"),
+    option.value,
+    Number(option.dataset.height) || 1500,
+    override ?? option.dataset.supports,
+  );
   geo.dispose();
 }
-$("demo").onchange = demo;
+$("demo").onchange = () => demo();
 $("upload").onclick = () => $("file").click();
 const all = () => [mesh, ...copies.children] as T.Mesh[];
 function select(m) {
@@ -861,6 +874,7 @@ function modal(gallery) {
 }
 $("library").onclick = () => {
   modal(true);
+  $("modal").scrollTop = 0;
   if ($("gallery").children.length) return;
   const preview = new T.WebGLRenderer({ alpha: true, antialias: true });
   preview.setSize(240, 200);
@@ -873,34 +887,63 @@ $("library").onclick = () => {
     rim.clone(),
     new T.HemisphereLight(0xffffff, 0x637993, 1.45),
   );
-  Array.from($("demo").options).forEach((o, j) => {
+  const m = new T.Mesh(
+    new T.BufferGeometry(),
+    new T.MeshStandardMaterial({ side: T.DoubleSide }),
+  );
+  m.rotation.x = -Math.PI / 2;
+  world.add(m);
+  const drawPosts = previewSupports(
+    world,
+    m,
+    new T.Plane(new T.Vector3(0, -1, 0), 10),
+  );
+  const options = Array.from(($("demo") as HTMLSelectElement).options);
+  options.sort(
+    (a, b) => Number(!!b.dataset.supports) - Number(!!a.dataset.supports),
+  );
+  options.forEach((o) => {
+    const j = o.index;
+    const density = Number(o.dataset.supports) || 0;
     const g = geometry(j);
     g.center();
     g.computeBoundingSphere();
-    const m = new T.Mesh(
-      g,
-      new T.MeshStandardMaterial({
-        color: [0x48cebc, 0xe6b079, 0x9abbf0][j % 3],
-        side: T.DoubleSide,
-      }),
+    m.geometry = g;
+    m.material.color.setHex(
+      density ? 0x15ced1 : [0x48cebc, 0xe6b079, 0x9abbf0][j % 3],
     );
-    m.rotation.x = -Math.PI / 2;
     m.scale.setScalar(0.66 / g.boundingSphere.radius);
-    world.add(m);
+    m.position.y = g.boundingBox.max.z * m.scale.x;
+    eye.position.set(1, 0.68 + m.position.y, 2);
+    eye.lookAt(0, m.position.y, 0);
+    drawPosts(!!density, density, false);
     preview.render(world, eye);
     const b = document.createElement("button"),
       img = new Image();
     img.src = preview.domElement.toDataURL();
+    img.alt = "";
     b.append(img, o.text);
+    if (density) {
+      const badge = document.createElement("span");
+      badge.className = "supportBadge";
+      badge.textContent = "Supports";
+      b.append(badge);
+    }
     b.onclick = () => {
       $("modal").close();
       $("demo").selectedIndex = j;
       demo();
     };
     $("gallery").append(b);
-    world.remove(m);
     g.dispose();
-    m.material.dispose();
+  });
+  m.material.dispose();
+  world.traverse((node) => {
+    if (node instanceof T.InstancedMesh) {
+      node.geometry.dispose();
+      node.material.dispose();
+      node.dispose();
+    }
   });
   preview.dispose();
 };
@@ -914,6 +957,8 @@ $("share").onclick = () => {
   params.set("axis", axis);
   if (!custom && $("supports").classList.contains("on"))
     params.set("supports", $("supportDensity").value);
+  else if (!custom && $("demo").selectedOptions[0]?.dataset.supports)
+    params.set("supports", "0");
   keys.forEach((k) =>
     params.set(k, k === "surface" ? $("surface").selectedIndex : $(k).value),
   );
@@ -943,7 +988,7 @@ async function start() {
   const j = Number(params.get("d"));
   if (Number.isInteger(j) && j >= 0 && j < $("demo").length)
     $("demo").selectedIndex = j;
-  await demo();
+  await demo(params.get("supports"));
   if (!params.has("d")) {
     if (welcome.open)
       await new Promise<void>((resolve) =>
@@ -981,11 +1026,6 @@ async function start() {
   $("surface").oninput();
   update();
   frame();
-  const density = params.get("supports");
-  if (density && ["12", "22", "36"].includes(density)) {
-    $("supportDensity").value = density;
-    $("supports").click();
-  }
 }
 function snapshot() {
   if (!model || !quote || document.querySelector("aside input:invalid")) return;
