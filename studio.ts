@@ -342,20 +342,38 @@ $("tint").oninput = () => {
 };
 $("reset").onclick = () => frame();
 $("top").onclick = () => frame(true);
+function setToggle(id: string, active: boolean) {
+  $(id).classList.toggle("on", active);
+  $(id).setAttribute("aria-pressed", String(active));
+}
+function syncMachine() {
+  setToggle("machine", rig.root.visible);
+  setToggle("door", rig.root.visible && doorsOpen);
+}
+syncMachine();
+setToggle("wire", mat.wireframe);
+setToggle("bed", chamber.visible);
+setToggle("spin", controls.autoRotate);
+setToggle("explode", spread);
+setToggle("show", false);
 $("wire").onclick = () => {
   mat.wireframe = !mat.wireframe;
+  for (const item of [...copies.children, ...split.children]) {
+    if (item instanceof T.Mesh) item.material.wireframe = mat.wireframe;
+  }
+  setToggle("wire", mat.wireframe);
   draw();
 };
 $("bed").onclick = () => {
   grid.visible = chamber.visible = !grid.visible;
+  setToggle("bed", chamber.visible);
   draw();
 };
 let intro = false;
 function spin(active: boolean) {
   controls.autoRotate = active;
   controls.autoRotateSpeed = intro ? 4 : 2;
-  $("spin").classList.toggle("on", active);
-  $("spin").setAttribute("aria-pressed", String(active));
+  setToggle("spin", active);
 }
 function manualView() {
   intro = false;
@@ -496,8 +514,7 @@ function geometry(j) {
 }
 function applySupportMode(density: string) {
   const active = ["12", "22", "36"].includes(density);
-  $("supports").classList.toggle("on", active);
-  $("supports").setAttribute("aria-pressed", String(active));
+  setToggle("supports", active);
   $("supportDensity").value = active ? density : "22";
 }
 async function demo(override?: string | null) {
@@ -542,7 +559,7 @@ function resetPlate() {
   mesh.position.set(0, 0, 0);
   current = mesh;
   spread = false;
-  $("explode").classList.remove("on");
+  setToggle("explode", false);
 }
 function addCopy(m, name) {
   const c = m.clone();
@@ -650,8 +667,8 @@ function supportSummary(posts, quantity: number) {
   );
 }
 $("supports").onclick = () => {
-  const enabled = $("supports").classList.toggle("on");
-  $("supports").setAttribute("aria-pressed", String(enabled));
+  const enabled = !$("supports").classList.contains("on");
+  setToggle("supports", enabled);
   if (enabled) {
     if (spread) $("explode").click();
     pause();
@@ -754,6 +771,7 @@ window.ondrop = (e) => {
 function fragments() {
   split.children.forEach((c) => c.material.dispose());
   split.clear();
+  setToggle("explode", spread);
   mesh.visible = !spread;
   if (!spread) return;
   const n = [quote.sections[0], quote.sections[2], quote.sections[1]];
@@ -764,6 +782,7 @@ function fragments() {
   ) {
     $("error").textContent = tr("Aperçu trop complexe", "Preview too complex");
     spread = false;
+    setToggle("explode", false);
     mesh.visible = true;
     return;
   }
@@ -828,17 +847,17 @@ $("explode").onclick = () => {
   pause();
   spread = !spread;
   update();
-  $("explode").classList.toggle("on", spread);
   frame();
 };
 $("machine").onclick = () => {
   rig.root.visible = !rig.root.visible;
-  $("machine").classList.toggle("on", rig.root.visible);
+  syncMachine();
   frame();
 };
 $("door").onclick = () => {
+  doorsOpen = !rig.root.visible || !doorsOpen;
   if (!rig.root.visible) $("machine").click();
-  doorsOpen = !doorsOpen;
+  syncMachine();
 };
 $("surface").oninput = () => {
   const i = $("surface").selectedIndex;
@@ -852,6 +871,7 @@ $("surface").oninput = () => {
 };
 $("show").onclick = () => {
   const on = document.body.classList.toggle("show");
+  setToggle("show", on);
   intro = false;
   spin(on);
   $("show").textContent = on ? "✕ Studio" : "Showroom";

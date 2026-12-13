@@ -1432,3 +1432,33 @@ body:has(#welcome[open]) {
     flex: 1;
   }
 }
+
+/* A fixed-width switch keeps toolbar labels in place when toggled. */
+#tools button[aria-pressed]::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  margin: -2px 6px 0 0;
+  width: 21px;
+  height: 12px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 6px 50%, #cbd0df 3.5px, transparent 4px), #515569;
+}
+#tools button[aria-pressed="true"]::before {
+  background:
+    radial-gradient(circle at 15px 50%, var(--lime) 3.5px, transparent 4px),
+    #1a2713;
+}
+#tools #supports.on::before {
+  background:
+    radial-gradient(circle at 15px 50%, #ffad60 3.5px, transparent 4px), #331e0a;
+}
+#tools button[aria-pressed="false"]:hover {
+  color: white;
+  background: #323648;
+  border-color: #858ca2;
+}
+#tools button[aria-pressed="true"]:hover {
+  filter: brightness(1.09);
+}
