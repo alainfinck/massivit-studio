@@ -1,3 +1,5 @@
+import QRCode from "qrcode";
+import { machine, object } from "./showcase";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
@@ -58,13 +60,13 @@ controls.autoRotateSpeed = 2;
 const chamber = new T.LineSegments(
   new T.EdgesGeometry(new T.BoxGeometry(1450, 1800, 1110)),
   new T.LineBasicMaterial({
-    color: 0x567699,
+    color: 0x91cfdf,
     transparent: true,
     opacity: 0.46,
   }),
 );
 chamber.position.y = 900;
-const grid = new T.GridHelper(1450, 20, 0x719498, 0xb7ccd4);
+const grid = new T.GridHelper(1450, 20, 0x39e9ce, 0x426273);
 grid.scale.z = 1110 / 1450;
 const clip = new T.Plane(new T.Vector3(0, -1, 0), 1801);
 const mat = new T.MeshStandardMaterial({
@@ -95,11 +97,25 @@ let model,
   offset = new T.Vector3(),
   axis = "XYZ",
   playing = false;
+const rig = machine(),
+  split = new T.Group(),
+  copies = new T.Group();
+scene.add(rig.root, split, copies);
+const shift = new T.Vector3();
+let doorsOpen = true,
+  spread = false,
+  current = mesh,
+  originalHeight = 0;
 const draw = () => renderer.render(scene, camera);
 controls.addEventListener("change", draw);
 function frame(top = false) {
-  const d = Math.max(...quote.dimensions, 1200);
-  controls.target.set(0, quote.dimensions[2] / 2, 0);
+  const d =
+    Math.max(
+      copies.children.length ? 1800 : 0,
+      ...quote.dimensions,
+      rig.root.visible ? 2150 : 1200,
+    ) * (spread ? 1.26 : 1);
+  controls.target.set(0, rig.root.visible ? 940 : quote.dimensions[2] / 2, 0);
   camera.position
     .copy(controls.target)
     .addScaledVector(
@@ -120,13 +136,21 @@ new ResizeObserver(() => {
 }).observe(view);
 function slice() {
   const f = +$("slice").value / 1000;
+  rig.head.position.set(
+    0,
+    Math.min(1800, quote.dimensions[2] * f),
+    Math.sin(f * 45) * Math.min(420, quote.dimensions[1] * 0.35),
+  );
+  rig.carriage.position.x =
+    Math.sin(f * 160) * Math.min(590, quote.dimensions[0] * 0.4);
+  rig.head.visible = f < 1;
   clip.constant = quote.dimensions[2] * f + (f === 1 ? 0.01 : 0);
   $("progress").textContent = Math.round(f * 100) + "%";
   draw();
 }
 function update() {
   if (!model) return;
-  for (const el of document.querySelectorAll("input[type=number]"))
+  for (const el of document.querySelectorAll("aside input[type=number]"))
     if (!el.checkValidity() || !el.value) return;
   for (const k in rates) rates[k] = +$("r" + k).value;
   const quantity = +$("qty").value;
@@ -152,6 +176,7 @@ function update() {
     .copy(offset)
     .multiplyScalar(-scale)
     .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2);
+  mesh.position.add(shift);
   mesh.position.y += quote.dimensions[2] / 2;
   $("slider").value = $("h").value;
   $("status").style.background = quote.fits ? "#dcf7ed" : "#ffe6ce";
@@ -207,6 +232,7 @@ function update() {
         "<div><small>" + l + "</small><strong>" + v + "</strong></div>",
     )
     .join("");
+  refresh();
   slice();
 }
 function setHeight(n) {
@@ -253,7 +279,8 @@ document
     };
   });
 $("tint").oninput = () => {
-  mat.color.set($("tint").value);
+  $("surface").selectedIndex = 0;
+  $("surface").oninput();
   draw();
 };
 $("reset").onclick = () => frame();
@@ -277,6 +304,7 @@ $("slice").oninput = () => {
 };
 $("play").onclick = () => {
   if (playing) return pause();
+  if (spread) $("explode").click();
   if (+$("slice").value === 1000) $("slice").value = 0;
   playing = true;
   $("play").textContent = "Ⅱ Pause";
@@ -286,6 +314,15 @@ let last = 0,
 renderer.setAnimationLoop((time) => {
   const dt = Math.min(100, time - last);
   last = time;
+  if (rig.root.visible) {
+    const a = doorsOpen ? 1.92 : 0;
+    if (Math.abs(rig.doors[0].rotation.y + a) > 0.001) {
+      rig.doors[0].rotation.y +=
+        (-a - rig.doors[0].rotation.y) * Math.min(1, dt / 150);
+      rig.doors[1].rotation.y = -rig.doors[0].rotation.y;
+      draw();
+    }
+  }
   if (controls.autoRotate) controls.update(dt / 1000);
   if (playing) {
     fraction += dt / 10;
@@ -326,6 +363,7 @@ async function load(file, title, height) {
       next.geometry.dispose();
       return;
     }
+    resetPlate();
     mesh.geometry.dispose();
     model = next;
     mesh.geometry = model.geometry;
@@ -338,7 +376,9 @@ async function load(file, title, height) {
     pause();
     $("slice").value = 1000;
     if (title === file.name) $("demo").selectedIndex = -1;
-    setHeight(height);
+    originalHeight = next.size[2];
+    setHeight(height || originalHeight);
+    return true;
   } catch (e) {
     $("error").textContent = tr(
       e.message,
@@ -346,8 +386,8 @@ async function load(file, title, height) {
     );
   }
 }
-function demo() {
-  const j = $("demo").selectedIndex;
+function geometry(j) {
+  if (j >= 3) return object(j);
   const points = [];
   for (let k = 0; k <= 120; k++) {
     const t = k / 120;
@@ -370,21 +410,444 @@ function demo() {
     p.setXYZ(i, x * r, t, z * r);
   }
   geo.rotateX(Math.PI / 2);
+  return geo;
+}
+async function demo() {
+  const geo = geometry($("demo").selectedIndex);
   const data = new STLExporter().parse(new T.Mesh(geo), { binary: true });
-  load(new File([data], "demo.stl"), $("demo").value, 1500);
+  await load(new File([data], "demo.stl"), $("demo").value, 1500);
   geo.dispose();
 }
 $("demo").onchange = demo;
 $("upload").onclick = () => $("file").click();
+const all = () => [mesh, ...copies.children] as T.Mesh[];
+function select(m) {
+  current = m;
+  $("items").replaceChildren(
+    ...all().map(
+      (o, i) =>
+        new Option(
+          i + 1 + " · " + (o === mesh ? $("name").textContent : o.name),
+          String(i),
+        ),
+    ),
+  );
+  $("items").selectedIndex = all().indexOf(m);
+  $("mx").value = m.position.x;
+  $("my").value = m.position.z;
+  $("ms").value = m === mesh ? 100 : (m.scale.x / m.userData.base) * 100;
+  for (const k of ["mx", "my", "ms", "turn", "remove"])
+    $(k).disabled = m === mesh;
+}
+function resetPlate() {
+  const owned = new Set(copies.children.map((c) => c.geometry));
+  for (const g of owned) if (g !== mesh.geometry) g.dispose();
+  copies.children.forEach((c) => c.material.dispose());
+  copies.clear();
+  shift.set(0, 0, 0);
+  mesh.position.set(0, 0, 0);
+  current = mesh;
+  spread = false;
+  $("explode").classList.remove("on");
+}
+function addCopy(m, name) {
+  const c = m.clone();
+  c.material = m.material.clone();
+  c.material.clippingPlanes = [];
+  c.name = name;
+  c.userData.base = c.scale.x;
+  copies.add(c);
+  select(c);
+}
+function arrange() {
+  const before = mesh.position.clone();
+  const objects = all(),
+    boxes = objects.map((o) =>
+      new T.Box3().setFromObject(o).getSize(new T.Vector3()),
+    );
+  let x = -720,
+    z = -550,
+    row = 0;
+  for (let i = 0; i < objects.length; i++) {
+    const o = objects[i],
+      b = boxes[i];
+    if (x + b.x > 725 && row) {
+      x = -720;
+      z += row + 10;
+      row = 0;
+    }
+    const center = new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+    o.position.x += x + b.x / 2 - center.x;
+    o.position.z += z + b.z / 2 - center.z;
+    x += b.x + 10;
+    row = Math.max(row, b.z);
+  }
+  if (objects.length === 1) {
+    mesh.position.sub(shift);
+  }
+  shift.add(mesh.position.clone().sub(before));
+  select(current);
+  inspect();
+  frame();
+}
+const ray = new T.Raycaster(),
+  floor = new T.Plane(new T.Vector3(0, 1, 0), 0),
+  grab = new T.Vector3();
+let dragging = false;
+function pointer(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(
+    new T.Vector2(
+      ((e.clientX - r.left) * 2) / r.width - 1,
+      1 - ((e.clientY - r.top) * 2) / r.height,
+    ),
+    camera,
+  );
+  return ray.ray.intersectPlane(floor, new T.Vector3());
+}
+view.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (!copies.children.length || spread) return;
+    const p = pointer(e),
+      hit = ray.intersectObjects(copies.children)[0];
+    if (!p || !hit) return;
+    select(hit.object);
+    grab.copy(current.position).sub(p);
+    dragging = true;
+    controls.enabled = false;
+    view.setPointerCapture(e.pointerId);
+  },
+  true,
+);
+view.onpointermove = (e) => {
+  if (!dragging) return;
+  const p = pointer(e);
+  if (!p) return;
+  p.add(grab);
+  $("mx").value = p.x;
+  $("my").value = p.z;
+  $("mx").oninput();
+};
+view.onlostpointercapture =
+  view.onpointercancel =
+  view.onpointerup =
+    () => {
+      dragging = false;
+      controls.enabled = true;
+    };
+function inspect() {
+  let overlap = false,
+    out = false;
+  const boxes = all().map((o) => new T.Box3().setFromObject(o));
+  boxes.forEach((b, i) => {
+    if (
+      b.min.x < -725.01 ||
+      b.max.x > 725.01 ||
+      b.min.z < -555.01 ||
+      b.max.z > 555.01 ||
+      b.max.y > 1800.01
+    )
+      out = true;
+    if (boxes.slice(0, i).some((other) => other.intersectsBox(b)))
+      overlap = true;
+  });
+  $("warn").textContent =
+    [
+      out ? tr("Hors volume", "Outside chamber") : "",
+      overlap ? tr("Collision possible", "Possible collision") : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") || tr("✓ Encombrement compatible", "✓ Bounding boxes fit");
+  draw();
+}
+$("items").oninput = null;
+$("items").onchange = () => select(all()[$("items").selectedIndex]);
+for (const id of ["mx", "my", "ms"])
+  $(id).oninput = () => {
+    current.position.x = +$("mx").value;
+    current.position.z = +$("my").value;
+    current.scale.setScalar((current.userData.base * $("ms").value) / 100);
+    current.position.y -= new T.Box3().setFromObject(current).min.y;
+    inspect();
+  };
+$("turn").onclick = () => {
+  current.rotateOnWorldAxis(new T.Vector3(0, 1, 0), Math.PI / 2);
+  inspect();
+};
+$("remove").onclick = () => {
+  copies.remove(current);
+  current.material.dispose();
+  if (!all().some((m) => m.geometry === current.geometry))
+    current.geometry.dispose();
+  select(mesh);
+  inspect();
+};
+$("copy").onclick = () => {
+  if (spread) $("explode").click();
+  addCopy(current, current.name || $("name").textContent);
+  arrange();
+};
+$("pack").onclick = arrange;
+$("clear").onclick = () => {
+  resetPlate();
+  update();
+};
+async function files(list) {
+  const [first, ...rest] = Array.from(list) as File[];
+  if (!first || !(await load(first, first.name, 0))) return;
+  const id = seq;
+  if (rest.length) $("build").open = true;
+  for (const f of rest) {
+    try {
+      const item = await readModel(f);
+      if (seq !== id) {
+        item.geometry.dispose();
+        return;
+      }
+      const m = new T.Mesh(item.geometry, mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = item.size[2] / 2;
+      addCopy(m, f.name);
+    } catch (e) {
+      $("error").textContent = f.name + " · " + e.message;
+    }
+  }
+  if (rest.length) arrange();
+}
 $("file").onchange = (e) => {
-  const f = e.target.files[0];
-  if (f) load(f, f.name, 1000);
+  files(e.target.files);
   e.target.value = "";
 };
 window.ondragover = (e) => e.preventDefault();
 window.ondrop = (e) => {
   e.preventDefault();
-  const f = e.dataTransfer.files[0];
-  if (f) load(f, f.name, 1000);
+  files(e.dataTransfer.files);
 };
-demo();
+function fragments() {
+  split.children.forEach((c) => c.material.dispose());
+  split.clear();
+  mesh.visible = !spread;
+  if (!spread) return;
+  const n = [quote.sections[0], quote.sections[2], quote.sections[1]];
+  if (quote.fits) n[1] = 2;
+  if (
+    n.reduce((a, b) => a * b) > 36 ||
+    model.triangles * n.reduce((a, b) => a * b) > 4000000
+  ) {
+    $("error").textContent = tr("Aperçu trop complexe", "Preview too complex");
+    spread = false;
+    mesh.visible = true;
+    return;
+  }
+  const box = new T.Box3().setFromObject(mesh),
+    size = box.getSize(new T.Vector3());
+  for (let x = 0; x < n[0]; x++)
+    for (let y = 0; y < n[1]; y++)
+      for (let z = 0; z < n[2]; z++) {
+        const m = mesh.clone();
+        m.material = mat.clone();
+        const planes = [];
+        [x, y, z].forEach((v, i) => {
+          const gap =
+            (((v - (n[i] - 1) / 2) * size.getComponent(i)) / n[i]) * 0.22;
+          m.position.setComponent(i, m.position.getComponent(i) + gap);
+          const normal = new T.Vector3().setComponent(i, 1);
+          const step = size.getComponent(i) / n[i],
+            low = box.min.getComponent(i) + step * v + gap;
+          planes.push(
+            new T.Plane(normal, -low),
+            new T.Plane(normal.clone().negate(), low + step),
+          );
+        });
+        m.material.clippingPlanes = planes;
+        m.visible = true;
+        split.add(m);
+      }
+}
+function refresh() {
+  const profit = +$("sale").value - quote.total - +$("extra").value,
+    saving = +$("alt").value - quote.total - +$("extra").value;
+  $("profit").textContent =
+    tr("Marge par lot ", "Batch margin ") +
+    Math.round(profit) +
+    " € · " +
+    tr("Économie ", "Savings ") +
+    Math.round(saving) +
+    " € · " +
+    (saving > 0
+      ? Math.ceil(+$("invest").value / (saving * $("jobs").value)) +
+        tr(" mois", " months")
+      : tr("Pas de retour positif", "No positive return"));
+  const best = placements(model.size, scale).sort(
+    (a, b) => a.parts - b.parts,
+  )[0];
+  $("advice").textContent = spread
+    ? tr(
+        "Éclaté visuel · sans découpe du fichier",
+        "Exploded preview · no file cuts",
+      )
+    : quote.fits
+      ? tr("✓ Gabarit de la pièce compatible", "✓ Part fits build envelope")
+      : best.parts < quote.parts
+        ? tr("Orientation conseillée · ", "Suggested orientation · ") +
+          best.axis
+        : tr("Réduire la taille ou fractionner", "Scale down or split");
+  fragments();
+  select(current);
+  inspect();
+}
+$("explode").onclick = () => {
+  pause();
+  spread = !spread;
+  refresh();
+  $("explode").classList.toggle("on", spread);
+  frame();
+};
+$("machine").onclick = () => {
+  rig.root.visible = !rig.root.visible;
+  $("machine").classList.toggle("on", rig.root.visible);
+  frame();
+};
+$("door").onclick = () => {
+  if (!rig.root.visible) $("machine").click();
+  doorsOpen = !doorsOpen;
+};
+$("surface").oninput = () => {
+  const i = $("surface").selectedIndex;
+  mat.color.set(
+    [$("tint").value, "#c27d45", "#ffcc57", "#eeeef0", $("tint").value][i],
+  );
+  mat.roughness = [0.36, 0.31, 0.17, 0.89, 0.1][i];
+  mat.metalness = [0.18, 0.52, 0.62, 0, 0.1][i];
+  fragments();
+  draw();
+};
+$("show").onclick = () => {
+  const on = document.body.classList.toggle("show");
+  controls.autoRotate = on;
+  $("show").textContent = on ? "✕ Studio" : "Showroom";
+  if (on) {
+    window.scrollTo(0, 0);
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else if (document.fullscreenElement) document.exitFullscreen();
+};
+document.onfullscreenchange = () => {
+  if (!document.fullscreenElement && document.body.classList.contains("show"))
+    $("show").click();
+};
+function modal(gallery) {
+  $("gallery").style.display = gallery ? "grid" : "none";
+  $("sharing").hidden = gallery;
+  $("heading").textContent = gallery
+    ? tr("Bibliothèque", "Library")
+    : tr("Partager", "Share");
+  $("modal").showModal();
+}
+$("library").onclick = () => {
+  modal(true);
+  if ($("gallery").children.length) return;
+  const preview = new T.WebGLRenderer({ alpha: true, antialias: true });
+  preview.setSize(240, 200);
+  const world = new T.Scene(),
+    eye = new T.PerspectiveCamera(36, 1.2, 0.01, 100);
+  eye.position.set(1, 0.68, 2);
+  eye.lookAt(0, 0, 0);
+  world.add(
+    light.clone(),
+    rim.clone(),
+    new T.HemisphereLight(0xffffff, 0x637993, 1.45),
+  );
+  Array.from($("demo").options).forEach((o, j) => {
+    const g = geometry(j);
+    g.center();
+    g.computeBoundingSphere();
+    const m = new T.Mesh(
+      g,
+      new T.MeshStandardMaterial({
+        color: [0x48cebc, 0xe6b079, 0x9abbf0][j % 3],
+        side: T.DoubleSide,
+      }),
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.scale.setScalar(0.66 / g.boundingSphere.radius);
+    world.add(m);
+    preview.render(world, eye);
+    const b = document.createElement("button"),
+      img = new Image();
+    img.src = preview.domElement.toDataURL();
+    b.append(img, o.text);
+    b.onclick = () => {
+      $("modal").close();
+      $("demo").selectedIndex = j;
+      demo();
+    };
+    $("gallery").append(b);
+    world.remove(m);
+    g.dispose();
+    m.material.dispose();
+  });
+  preview.dispose();
+};
+const keys = ["h", "wall", "qty", "layer", "finish", "tint", "surface"];
+$("share").onclick = () => {
+  modal(false);
+  const params = new URLSearchParams();
+  const custom = $("demo").selectedIndex < 0;
+  params.set("d", custom ? "0" : $("demo").selectedIndex);
+  params.set("en", en ? "1" : "0");
+  params.set("axis", axis);
+  keys.forEach((k) =>
+    params.set(k, k === "surface" ? $("surface").selectedIndex : $(k).value),
+  );
+  const url = location.href.split("#")[0] + "#" + params;
+  $("link").value = url;
+  QRCode.toCanvas($("qr"), url, { width: 320 });
+  $("notice").textContent =
+    tr(
+      "Pièce principale et réglages uniquement. Fichiers locaux, copies et orientation automatique exclus.",
+      "Active part settings only. Local files, copies and auto orientation excluded.",
+    ) +
+    (custom
+      ? tr(" Le destinataire verra Helix.", " Recipient will see Helix.")
+      : "");
+};
+$("copyLink").onclick = async () => {
+  $("link").select();
+  try {
+    await navigator.clipboard.writeText($("link").value);
+    $("copyLink").textContent = "✓";
+  } catch {
+    document.execCommand("copy");
+  }
+};
+async function start() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const j = Number(params.get("d"));
+  if (Number.isInteger(j) && j >= 0 && j < $("demo").length)
+    $("demo").selectedIndex = j;
+  await demo();
+  if (!params.has("d")) return;
+  if (params.get("en") === "1") $("lang").click();
+  const i = placements(model.size, scale).findIndex(
+    (p) => p.axis === params.get("axis"),
+  );
+  if (i >= 0) $("choices").children[i].click();
+  for (const key of keys) {
+    const el = $(key),
+      v = params.get(key),
+      old = el.value;
+    if (!v) continue;
+    if (key === "surface") {
+      if (/^[0-4]$/.test(v)) el.selectedIndex = +v;
+      continue;
+    }
+    el.value = v;
+    if (!el.value || !el.checkValidity() || (key === "h" && +v > 100000))
+      el.value = old;
+  }
+  $("surface").oninput();
+  update();
+  frame();
+}
+start();
