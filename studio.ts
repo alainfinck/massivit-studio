@@ -1,3 +1,4 @@
+import { placementIcon } from "./placement-icon";
 import hello from "./massi.webp";
 import search from "./massi-search.webp";
 import { setupMassi } from "./massi";
@@ -197,13 +198,34 @@ function update() {
   for (const row of placements(model.size, scale)) {
     const btn = document.createElement("button");
     btn.className = row.axis === axis ? "on" : "";
-    btn.innerHTML =
+    const maxHeight = Math.floor(row.maxHeight + 1e-8);
+    const description =
       row.axis +
-      "<br><small>" +
+      " · " +
+      tr(
+        "Axe vertical " +
+          row.axis[2] +
+          " · Sections estimées " +
+          row.parts +
+          " · Hauteur maxi ",
+        "Vertical axis " +
+          row.axis[2] +
+          " · Estimated sections " +
+          row.parts +
+          " · Max height ",
+      ) +
+      maxHeight +
+      " mm";
+    btn.title = description;
+    btn.setAttribute("aria-label", description);
+    btn.setAttribute("aria-pressed", String(row.axis === axis));
+    btn.innerHTML =
+      placementIcon(row.axis, row.dims) +
+      "<small>" +
       row.parts +
       " × / " +
-      Math.floor(row.maxHeight + 1e-8) +
-      "</small>";
+      maxHeight +
+      " mm</small>";
     btn.onclick = () => {
       const basis = row.order.map((i) => new T.Vector3().setComponent(i, 1));
       const matrix = new T.Matrix4().makeBasis(...basis).transpose();
@@ -213,7 +235,10 @@ function update() {
       offset.set(0, 0, 0);
       dims = row.dims;
       axis = row.axis;
+      const focused = document.activeElement === btn;
       setHeight(scale * dims[2]);
+      if (focused)
+        $("choices").querySelector(".on")?.focus({ preventScroll: true });
     };
     $("choices").append(btn);
   }
