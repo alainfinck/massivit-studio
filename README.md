@@ -1,6 +1,6 @@
-# Forma Studio — Massivit 1800
+# Massivit Studio — Massivit 1800
 
-Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. No external service, tracking or model upload. Three procedural objects are included. Drop an OBJ or STL to replace them. Use PDF to open the browser print dialog.
+Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. No external service, tracking or model upload. Nine procedural objects are included. Drop STL or OBJ files in millimetres. Additional meshes can be dragged on the plate. Estimates and simulation cover the main object only. Sharing omits local meshes, copies and custom orientation. Machine geometry and motion are illustrative. Use PDF to open the browser print dialog.
 
 ## Development
 
