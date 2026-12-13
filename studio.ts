@@ -111,7 +111,9 @@ let doorsOpen = true,
   current = mesh,
   originalHeight = 0;
 const draw = () => renderer.render(scene, camera);
-controls.addEventListener("change", draw);
+controls.addEventListener("change", () => {
+  if (!playing) draw();
+});
 function frame(top = false) {
   const d =
     Math.max(
@@ -324,19 +326,39 @@ $("bed").onclick = () => {
   grid.visible = chamber.visible = !grid.visible;
   draw();
 };
-$("spin").onclick = () => (controls.autoRotate = !controls.autoRotate);
+let intro = false;
+function spin(active: boolean) {
+  controls.autoRotate = active;
+  controls.autoRotateSpeed = intro ? 4 : 2;
+  $("spin").classList.toggle("on", active);
+  $("spin").setAttribute("aria-pressed", String(active));
+}
+function manualView() {
+  intro = false;
+  spin(false);
+}
+controls.addEventListener("start", manualView);
+$("top").addEventListener("click", manualView);
+$("reset").addEventListener("click", manualView);
+$("spin").onclick = () => {
+  intro = false;
+  spin(!controls.autoRotate);
+};
 function pause() {
   playing = false;
+  if (intro) spin(false);
   $("play").textContent = tr("▶ Simuler", "▶ Simulate");
 }
 $("slice").oninput = () => {
   pause();
+  intro = false;
   slice();
 };
 $("play").onclick = () => {
   if (playing) return pause();
   if (spread) $("explode").click();
   if (+$("slice").value === 1000) $("slice").value = 0;
+  if (intro) spin(true);
   playing = true;
   $("play").textContent = "Ⅱ Pause";
 };
@@ -356,11 +378,14 @@ renderer.setAnimationLoop((time) => {
   }
   if (controls.autoRotate) controls.update(dt / 1000);
   if (playing) {
-    fraction += dt / 10;
+    fraction += dt / (intro ? 15 : 10);
     $("slice").value = +$("slice").value + Math.floor(fraction);
     fraction %= 1;
     slice();
-    if (+$("slice").value === 1000) pause();
+    if (+$("slice").value === 1000) {
+      pause();
+      intro = false;
+    }
   }
 });
 $("lang").onclick = () => {
@@ -405,6 +430,7 @@ async function load(file, title, height) {
     $("name").textContent = title;
     $("error").textContent = "";
     pause();
+    intro = false;
     $("slice").value = 1000;
     if (title === file.name) $("demo").selectedIndex = -1;
     originalHeight = next.size[2];
@@ -759,7 +785,8 @@ $("surface").oninput = () => {
 };
 $("show").onclick = () => {
   const on = document.body.classList.toggle("show");
-  controls.autoRotate = on;
+  intro = false;
+  spin(on);
   $("show").textContent = on ? "✕ Studio" : "Showroom";
   if (on) {
     window.scrollTo(0, 0);
@@ -861,7 +888,22 @@ async function start() {
   if (Number.isInteger(j) && j >= 0 && j < $("demo").length)
     $("demo").selectedIndex = j;
   await demo();
-  if (!params.has("d")) return;
+  if (!params.has("d")) {
+    if (welcome.open)
+      await new Promise<void>((resolve) =>
+        welcome.addEventListener("close", () => resolve(), { once: true }),
+      );
+    if (
+      quote &&
+      seq === 1 &&
+      welcome.returnValue !== "import" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      intro = true;
+      $("play").click();
+    }
+    return;
+  }
 
   const i = placements(model.size, scale).findIndex(
     (p) => p.axis === params.get("axis"),
@@ -900,7 +942,7 @@ $("massiTip").onclick = () => $("askMassi").click();
 $("home").onclick = () => welcome.showModal();
 $("skipWelcome").onclick = $("enterStudio").onclick = () => welcome.close();
 $("welcomeUpload").onclick = () => {
-  welcome.close();
+  welcome.close("import");
   $("upload").click();
 };
 $("welcomeAsk").onclick = () => {
