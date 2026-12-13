@@ -544,13 +544,42 @@ body:has(#welcome[open]) {
     inset 0 0 36px #833eff66;
   background: #150f23;
 }
-.stage img {
-  width: 94%;
+.welcomeRobot {
+  overflow: visible;
+  width: min(94%, 62dvh);
   max-height: 62dvh;
   object-fit: contain;
   filter: drop-shadow(0 14px 15px #05051277);
 }
 @media (prefers-reduced-motion: no-preference) {
+  #welcome[open] .wave {
+    transform-origin: 60px 254px;
+    animation: waveHello 1.85s 0.25s ease-in-out both;
+  }
+  @keyframes waveHello {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    19%,
+    56% {
+      transform: rotate(23deg);
+    }
+    37%,
+    74% {
+      transform: rotate(-12deg);
+    }
+    89% {
+      transform: rotate(5deg);
+    }
+  }
+  #welcome[open] #welcomeTitle > *:not(br) {
+    display: inline-block;
+    animation: appear 0.5s 0.14s ease-out both;
+  }
+  #welcome[open] #welcomeTitle > em {
+    animation-delay: 0.86s;
+  }
   #welcome[open] .hero {
     animation: appear 0.5s ease-out;
   }
@@ -601,7 +630,8 @@ body:has(#welcome[open]) {
   .stage {
     width: min(72%, 350px);
   }
-  .stage img {
+  .welcomeRobot {
+    width: min(94%, 34dvh);
     max-height: 34dvh;
   }
   .intro {

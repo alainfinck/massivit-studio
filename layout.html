@@ -259,7 +259,7 @@
             >MASSIVIT 1800 / SIMULATEUR 3D</b
           >
           <h1 id="welcomeTitle">
-            Think big,<br />
+            <span>Think big,</span><br />
             <em>print big</em>
           </h1>
           <p
@@ -282,7 +282,50 @@
             </button>
           </div>
         </div>
-        <div class="stage"><img alt="Massi" id="welcomeMassi" /></div>
+        <div class="stage">
+          <svg
+            class="welcomeRobot"
+            viewBox="0 0 550 550"
+            role="img"
+            aria-label="Massi"
+          >
+            <defs>
+              <image id="welcomeMassi" width="550" height="550" />
+              <clipPath id="robotBody">
+                <path
+                  d="M0 0H550V550H0V263H41Q64 269 79 247L99 246V194H72L67 158H0Z"
+                />
+              </clipPath>
+              <clipPath id="robotGlove">
+                <path
+                  d="M0 161H65L70 199L73 206Q84 193 92 201Q99 207 85 225Q82 239 78 247Q64 266 40 262H0Z"
+                />
+              </clipPath>
+              <linearGradient id="columnShade">
+                <stop stop-color="#48474c" />
+                <stop offset=".18" stop-color="#60606b" />
+                <stop offset=".48" stop-color="#53535d" />
+                <stop offset="1" stop-color="#51515b" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#columnShade)"
+              d="M71 178L76 178V193H101V249H75V212Z"
+            />
+            <use href="#welcomeMassi" clip-path="url(#robotBody)" />
+            <ellipse
+              cx="60"
+              cy="254"
+              rx="20"
+              ry="10"
+              transform="rotate(-23 60 254)"
+              fill="#262428"
+            />
+            <g class="wave">
+              <use href="#welcomeMassi" clip-path="url(#robotGlove)" />
+            </g>
+          </svg>
+        </div>
       </div>
       <div class="splashBottom">
         <span data-en="Your 3D files stay on this device."

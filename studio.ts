@@ -939,7 +939,7 @@ setupMassi(snapshot);
 setupOrders(snapshot);
 
 const welcome = $("welcome");
-$("welcomeMassi").src = hello;
+$("welcomeMassi").setAttribute("href", hello);
 $("massiTip").querySelector("img").src = search;
 $("massiTip").onclick = () => $("askMassi").click();
 $("home").onclick = () => welcome.showModal();
@@ -952,17 +952,8 @@ $("welcomeAsk").onclick = () => {
   welcome.close();
   $("askMassi").click();
 };
-welcome.onclose = () => {
-  try {
-    sessionStorage.setItem("massivit.welcome", "seen");
-  } catch {}
-};
 const shared = new URLSearchParams(location.hash.slice(1));
 if (shared.get("en") !== "0") $("lang").click();
 else document.documentElement.lang = "fr";
-let seen = false;
-try {
-  seen = sessionStorage.getItem("massivit.welcome") === "seen";
-} catch {}
-if (!seen && !shared.has("d")) welcome.showModal();
+if (!shared.has("d")) welcome.showModal();
 start();
