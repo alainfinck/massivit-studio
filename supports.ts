@@ -1,3 +1,4 @@
+import type { Posts } from "./engine";
 import * as T from "three";
 
 // Project triangles onto the bed and keep ONLY the first surface seen from below.
@@ -92,25 +93,26 @@ export function sampleSupports(
 }
 
 export function previewSupports(scene: T.Scene, mesh: T.Mesh, clip: T.Plane) {
+  const taper = 0.42;
   const posts = new T.InstancedMesh(
-    new T.CylinderGeometry(0.42, 1, 1, 10),
+    new T.CylinderGeometry(taper, 1, 1, 10),
     new T.MeshStandardMaterial({ color: 0xff963a, clippingPlanes: [clip] }),
     36 * 36,
   );
   posts.visible = false;
   scene.add(posts);
-  let key = "",
-    message = "";
-  return function refresh(enabled: boolean, density: number) {
-    posts.visible = enabled;
-    if (!enabled) return "";
+  let key = "";
+  let result: Posts | "complex";
+  return function refresh(enabled: boolean, density: number, split: boolean) {
+    posts.visible = enabled && !split;
+    if (!enabled) return undefined;
     mesh.updateMatrixWorld();
     const next = [
       mesh.geometry.uuid,
       density,
       ...mesh.matrixWorld.elements,
     ].join(",");
-    if (key === next) return message;
+    if (key === next) return result;
     key = next;
     posts.count = 0;
     try {
@@ -127,15 +129,20 @@ export function previewSupports(scene: T.Scene, mesh: T.Mesh, clip: T.Plane) {
       }
       posts.instanceMatrix.needsUpdate = true;
       posts.computeBoundingSphere();
-      message = String(points.length);
+      result = {
+        count: points.length,
+        heightSum: points.reduce((sum, p) => sum + p.y, 0),
+        base: radius,
+        tip: radius * taper,
+      };
     } catch (error) {
       if (!(
         error instanceof Error &&
         error.message === "Support preview too complex"
       ))
         throw error;
-      message = "complex";
+      result = "complex";
     }
-    return message;
+    return result;
   };
 }

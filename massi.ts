@@ -165,12 +165,13 @@ export function setupMassi(snapshot) {
       " × " +
       quantity +
       "\n" +
-      Math.round(q.total) +
+      data.amount(q.total) +
       " € · " +
-      (q.kg * quantity).toFixed(2) +
+      data.amount(q.kg * quantity) +
       " kg · " +
-      (q.hours * quantity).toFixed(2) +
+      data.amount(q.hours * quantity) +
       " h\n" +
+      (data.supportNote ? data.supportNote + "\n" : "") +
       tr(
         "Avec les tarifs du studio, hors copies du plateau, assemblage et taxes.",
         "Using studio rates, excluding bed copies, assembly and taxes.",

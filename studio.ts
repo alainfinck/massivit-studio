@@ -157,26 +157,20 @@ function slice() {
   $("progress").textContent = Math.round(f * 100) + "%";
   draw();
 }
+function amount(value: number) {
+  return value.toLocaleString(en ? "en-GB" : "fr-FR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 function update() {
   if (!model) return;
   for (const el of document.querySelectorAll("aside input[type=number]"))
     if (!el.checkValidity() || !el.value) return;
   for (const k in rates) rates[k] = +$("r" + k).value;
   const quantity = +$("qty").value;
-  quote = estimate(
-    dims,
-    model.area,
-    {
-      ...DEFAULT_SETTINGS,
-      height: +$("h").value,
-      quantity,
-      layer: +$("layer").value,
-      wall: +$("wall").value,
-      finish: $("finish").value,
-    },
-    rates,
-  );
-  scale = quote.scale;
+  const height = +$("h").value;
+  scale = height / dims[2];
   mesh.quaternion
     .setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2)
     .multiply(rotation);
@@ -186,7 +180,37 @@ function update() {
     .multiplyScalar(-scale)
     .applyAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2);
   mesh.position.add(shift);
-  mesh.position.y += quote.dimensions[2] / 2;
+  mesh.position.y += height / 2;
+  const posts = renderSupports(
+    $("supports").classList.contains("on"),
+    +$("supportDensity").value,
+    spread,
+  );
+  quote = estimate(
+    dims,
+    model.area,
+    {
+      ...DEFAULT_SETTINGS,
+      height,
+      quantity,
+      layer: +$("layer").value,
+      wall: +$("wall").value,
+      finish: $("finish").value,
+    },
+    rates,
+    posts === "complex" ? undefined : posts,
+  );
+  $("supportPanel").hidden = !posts;
+  $("supportCount").textContent =
+    posts === "complex"
+      ? tr("Maillage trop complexe", "Mesh too complex")
+      : !posts?.count
+        ? tr("Aucun appui détecté", "No support points detected")
+        : tr("Appuis par pièce · ", "Posts per part · ") +
+          posts.count +
+          (spread ? tr(" (masqués)", " (hidden)") : "");
+  $("supportBreakdown").textContent = supportSummary(posts, quantity);
+
   $("slider").value = $("h").value;
   $("status").classList.toggle("outside", !quote.fits);
   $("status").innerHTML =
@@ -250,15 +274,12 @@ function update() {
   const { kg, hours, layers, total } = quote;
   $("stats").innerHTML = [
     [tr("Couches / pièce", "Layers / part"), layers],
-    [tr("Gel total", "Total gel"), (kg * quantity).toFixed(2) + " kg"],
+    [tr("Gel total", "Total gel"), amount(kg * quantity) + " kg"],
     [
       tr("Impression totale", "Total print time"),
-      (hours * quantity).toFixed(1) + " h",
+      amount(hours * quantity) + " h",
     ],
-    [
-      tr("Estimation HT", "Est. excl. tax"),
-      Math.round(total).toLocaleString(en ? "en-GB" : "fr-FR") + " €",
-    ],
+    [tr("Estimation HT", "Est. excl. tax"), amount(total) + " €"],
   ]
     .map(
       ([l, v]) =>
@@ -546,8 +567,7 @@ function arrange() {
     mesh.position.sub(shift);
   }
   shift.add(mesh.position.clone().sub(before));
-  select(current);
-  inspect();
+  update();
   frame();
 }
 const ray = new T.Raycaster(),
@@ -596,18 +616,25 @@ view.onlostpointercapture =
       dragging = false;
       controls.enabled = true;
     };
-function updateSupports() {
-  const enabled = $("supports").classList.contains("on");
-  $("supportPanel").hidden = !enabled;
-  const count = renderSupports(enabled && !spread, +$("supportDensity").value);
-  if (!enabled) return;
-  $("supportCount").textContent = spread
-    ? tr("Masqués en vue éclatée", "Hidden in split view")
-    : count === "complex"
-      ? tr("Maillage trop complexe", "Mesh too complex")
-      : count === "0"
-        ? tr("Aucun appui détecté", "No support points detected")
-        : tr("Appuis simulés · ", "Preview posts · ") + count;
+function supportSummary(posts, quantity: number) {
+  if (posts === "complex")
+    return tr(
+      "Supports non chiffrés, totaux hors supports.",
+      "Supports could not be estimated. Totals exclude them.",
+    );
+  if (!posts?.count) return "";
+  const { kg, hours, cost } = quote.supports;
+  const format = (value: number) => amount(value * quantity);
+  return (
+    tr("Dont supports pour le lot", "Batch supports included") +
+    " · " +
+    format(kg) +
+    " kg · " +
+    format(hours) +
+    " h · " +
+    format(cost) +
+    " €"
+  );
 }
 $("supports").onclick = () => {
   const enabled = $("supports").classList.toggle("on");
@@ -617,15 +644,10 @@ $("supports").onclick = () => {
     pause();
     $("slice").value = 1000;
   }
-  updateSupports();
-  slice();
+  update();
 };
-$("supportDensity").onchange = () => {
-  updateSupports();
-  draw();
-};
+$("supportDensity").onchange = update;
 function inspect() {
-  updateSupports();
   let overlap = false,
     out = false;
   const boxes = all().map((o) => new T.Box3().setFromObject(o));
@@ -792,7 +814,7 @@ function refresh() {
 $("explode").onclick = () => {
   pause();
   spread = !spread;
-  refresh();
+  update();
   $("explode").classList.toggle("on", spread);
   frame();
 };
@@ -969,6 +991,8 @@ function snapshot() {
   if (!model || !quote || document.querySelector("aside input:invalid")) return;
   return {
     quote,
+    amount,
+    supportNote: $("supportBreakdown").textContent,
     quantity: +$("qty").value,
     placements: placements(model.size, scale),
   };

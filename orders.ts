@@ -27,11 +27,7 @@ export function setupOrders(snapshot) {
     }
     const { quote: q, quantity } = data;
     const name = document.getElementById("name")!.textContent!;
-    const total = new Intl.NumberFormat(document.documentElement.lang, {
-      style: "currency",
-      currency: "EUR",
-      maximumFractionDigits: 0,
-    }).format(q.total);
+    const total = data.amount(q.total) + " €";
     const dims = q.dimensions.map(Math.round).join(" × ") + " mm";
     dialog.innerHTML = `
       <div class="order-head"><div><b>MASSIVIT 1800　/　${tr("DEMO", "DÉMO")}</b>
@@ -55,11 +51,13 @@ export function setupOrders(snapshot) {
           <hr><b>${tr("MAIN PART ONLY", "PIÈCE PRINCIPALE")}</b>
           <div id="orderPart"></div><small>${dims} · ${q.parts} ${q.parts === 1 ? "section" : "sections"}</small>
           <div class="order-price">${tr("Est. excl. tax", "Estimation HT")}<strong>${total}</strong></div>
+          <div id="orderSupports"></div>
           <small>${tr("Studio estimate. Shipping and assembly excluded.", "Estimation du studio, hors livraison et assemblage.")}</small>
           <button class="primary" id="confirmOrder">${tr("Simulate order →", "Simuler la commande →")}</button>
           <small>${tr("Demo only. No file transfer, payment or real order.", "Démo sans transfert de fichier, paiement ni commande réelle.")}</small>
         </div>
       </div>`;
+    find("orderSupports").textContent = data.supportNote;
     find("orderPart").textContent = quantity + " × " + name;
     find("exitOrder").onclick = () => dialog.close();
     const list = find("shopList") as HTMLSelectElement,

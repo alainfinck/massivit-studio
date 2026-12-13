@@ -100,3 +100,32 @@ test("preview supports reach the cantilever but never cross its base", () => {
     0,
   );
 });
+
+import { postVolume } from "./engine";
+test("support bore narrows and closes inside a thick-walled tapered post", () => {
+  const posts = { count: 1, heightSum: 120, base: 10, tip: 4 };
+  // Outer volume = 6240π, 2 mm bore spans 120 mm, 7 mm bore only 60 mm.
+  assert.ok(Math.abs(postVolume(posts, 2) - 2880 * Math.PI) < 1e-8);
+  assert.ok(Math.abs(postVolume(posts, 7) - 6060 * Math.PI) < 1e-8);
+  assert.ok(Math.abs(postVolume(posts, 12) - 6240 * Math.PI) < 1e-8);
+});
+test("support gel and runtime scale with the batch, without setup or finishing twice", () => {
+  const settings = { ...s, quantity: 3, wall: 2, finish: "paint" as const };
+  const posts = { count: 2, heightSum: 240, base: 10, tip: 4 };
+  const quote = (active?: typeof posts) =>
+    estimate([1000, 1000, 1000], 6000000, settings, r, active);
+  const base = quote(),
+    withPosts = quote(posts);
+  const kg = ((5760 * Math.PI) / 1e6) * r.density * 1.15;
+  const hours = (5760 * Math.PI) / (2 * s.layer * r.speed * 3600);
+  assert.ok(Math.abs(withPosts.kg - base.kg - kg) < 1e-9);
+  assert.ok(Math.abs(withPosts.hours - base.hours - hours) < 1e-9);
+  assert.ok(
+    Math.abs(
+      withPosts.total - base.total - 3 * (kg * r.gel + hours * r.machine),
+    ) < 1e-9,
+  );
+  assert.equal(withPosts.finishing, base.finishing);
+  assert.equal(withPosts.layers, base.layers);
+  assert.deepEqual(quote({ count: 0, heightSum: 0, base: 0, tip: 0 }), base);
+});

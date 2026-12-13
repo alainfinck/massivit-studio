@@ -1332,8 +1332,23 @@ body:has(#welcome[open]) {
 .show #supportPanel {
   display: none;
 }
+#supportBreakdown:not(:empty),
+#orderSupports:not(:empty) {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #ffd2a5;
+  margin: 4px 0;
+}
 @media print {
-  #supportPanel {
+  #supportDensity {
     display: none;
+  }
+  #supportPanel,
+  #supportPanel label,
+  #supportBreakdown:not(:empty),
+  #supportPanel small {
+    color: black;
+    background: white;
   }
 }

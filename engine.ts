@@ -36,7 +36,31 @@ export const DEFAULT_SETTINGS: Settings = {
   orientation: "z",
   unit: 1,
 };
-export function estimate(size: number[], area: number, s: Settings, r: Rates) {
+// All preview posts share the same radii, so their volumes add linearly in height.
+export type Posts = {
+  count: number;
+  heightSum: number;
+  base: number;
+  tip: number;
+};
+export function postVolume(posts: Posts, wall: number) {
+  const { base, tip, heightSum } = posts;
+  const frustum = (a: number, b: number, h: number) =>
+    (Math.PI * h * (a * a + a * b + b * b)) / 3;
+  const outer = frustum(base, tip, heightSum);
+  if (wall >= base) return outer;
+  // A thick wall closes the bore before the tip.
+  const boreHeight =
+    wall <= tip ? heightSum : (heightSum * (base - wall)) / (base - tip);
+  return outer - frustum(base - wall, Math.max(0, tip - wall), boreHeight);
+}
+export function estimate(
+  size: number[],
+  area: number,
+  s: Settings,
+  r: Rates,
+  posts?: Posts,
+) {
   if (
     [
       ...size,
@@ -63,8 +87,18 @@ export function estimate(size: number[], area: number, s: Settings, r: Rates) {
   const scale = s.height / oriented[2];
   const dimensions = oriented.map((n) => n * scale);
   const surface = (area * scale ** 2) / 1e6;
-  const kg = surface * s.wall * r.density * 1.15;
-  const hours = (area * scale ** 2) / s.layer / r.speed / 3600;
+  const volume = posts ? postVolume(posts, s.wall) : 0;
+  const gelFactor = 1.15;
+  const supportKg = (volume / 1e6) * r.density * gelFactor;
+  // Approximate deposited cross section as one wall-width by one layer.
+  const supportHours = volume / (s.wall * s.layer * r.speed * 3600);
+  const supports = {
+    kg: supportKg,
+    hours: supportHours,
+    cost: supportKg * r.gel + supportHours * r.machine,
+  };
+  const kg = surface * s.wall * r.density * gelFactor + supportKg;
+  const hours = (area * scale ** 2) / s.layer / r.speed / 3600 + supportHours;
   const material = kg * r.gel;
   const printing = hours * r.machine;
   const finishing =
@@ -76,6 +110,7 @@ export function estimate(size: number[], area: number, s: Settings, r: Rates) {
   );
   return {
     dimensions,
+    supports,
     scale,
     surface,
     kg,
