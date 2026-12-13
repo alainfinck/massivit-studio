@@ -1395,3 +1395,40 @@ body:has(#welcome[open]) {
     padding: 8px 4px;
   }
 }
+@media screen {
+  #library {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 17px;
+    background: var(--cyan);
+    color: #092327;
+    border-color: transparent;
+    font-size: 15px;
+    box-shadow: 0 3px 16px #51eff01f;
+  }
+  #library:hover {
+    background: #98ffff;
+  }
+  #library:focus-visible {
+    outline-color: white;
+  }
+  #demo {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  article > nav:first-child > div {
+    min-width: 100%;
+  }
+  #library {
+    padding-inline: 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  #demo {
+    flex: 1;
+  }
+}
