@@ -23,4 +23,4 @@ Deploy API changes separately from massi-service with vercel --prod. Configure O
 
 ## Demo print network
 
-The 34 print studios are fictional. Use the optional browser location or a city centre to sort by great-circle distance. The demo sends no order or location data to a studio. The map uses [Natural Earth land polygons at 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), projected to a 3600 × 1800 equirectangular SVG path in land.json.
+The demo includes Fabeon in Illkirch and 34 fictional studios. Use the optional browser location or a starting location to sort by great-circle distance. The demo sends no order or location data to a studio. The map uses [Natural Earth land polygons at 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), projected to a 3600 × 1800 equirectangular SVG path in land.json.

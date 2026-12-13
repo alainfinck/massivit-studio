@@ -45,7 +45,7 @@ export function setupOrders(snapshot) {
           <svg viewBox="0 0 3600 1800" aria-hidden="true"><path fill-rule="evenodd" d="${land}"/></svg>
           <i hidden id="originPin"></i></div></div>
           <div class="zoom"><button id="zoomIn" aria-label="Zoom in / Agrandir">+</button><button id="zoomOut" aria-label="Zoom out / Réduire">−</button></div></div>
-          <div class="map-key"><span>●　${shops.length} ${tr("fictional studios", "ateliers fictifs")}</span><span>◆　${tr("Your location", "Ta position")}</span><small>Natural Earth</small></div>
+          <div class="map-key"><span>●　${shops.length} ${tr("demo studios", "ateliers de démo")}</span><span>◆　${tr("Your location", "Ta position")}</span><small>Natural Earth</small></div>
         </div>
         <div class="order-summary">
           <b>${tr("PRINT STUDIO", "IMPRIMEUR")}</b>
@@ -126,6 +126,8 @@ export function setupOrders(snapshot) {
           ({ shop, id, km }) =>
             new Option(
               shop[0] +
+                " · " +
+                shop[1] +
                 (km === undefined ? "" : " · " + Math.round(km) + " km"),
               String(id),
             ),
@@ -145,8 +147,8 @@ export function setupOrders(snapshot) {
       const [, , lat, lon] = shops[Number(cities.value)];
       rank([lat, lon]);
       status.textContent = tr(
-        "Straight-line distances from the city centre.",
-        "Distances à vol d’oiseau depuis le centre-ville.",
+        "Straight-line distances from the selected location.",
+        "Distances à vol d’oiseau depuis le lieu choisi.",
       );
     };
     find("locate").onclick = () => {

@@ -67,7 +67,8 @@ test("six rotations keep scale and identify an oversize depth", () => {
 });
 
 import { nearby } from "./network";
-test("fictional studios are sorted by distance without losing their map ids", () => {
+test("demo studios are sorted by distance without losing their map ids", () => {
+  assert.equal(nearby([48.53, 7.71])[0].shop[1], "Fabeon");
   const results = nearby([45.8, 4.7]);
   assert.equal(results[0].shop[0], "Lyon");
   assert.ok(results[0].km! > 10 && results[0].km! < 13);

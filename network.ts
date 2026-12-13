@@ -1,8 +1,9 @@
 export type Point = [number, number];
 export type Shop = [string, string, number, number];
-// Fictional studios at approximate city centres, latitude then longitude.
+// Demo studios, latitude then longitude.
 export const shops: Shop[] = [
   ["Paris", "Atelier Seine", 48.86, 2.35],
+  ["Illkirch", "Fabeon", 48.52174, 7.742132],
   ["Lyon", "Rhône Form", 45.76, 4.84],
   ["London", "Thames Works", 51.51, -0.13],
   ["Berlin", "Spree Layers", 52.52, 13.4],
