@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Forma Studio · Massivit 1800</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #192637;
+      background: #f6f7fa;
+      font:
+        14px Arial,
+        sans-serif;
+    }
+    header,
+    section,
+    nav,
+    label,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      background: #101d2d;
+      color: white;
+      padding: 16px 3%;
+      flex-wrap: wrap;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+    }
+    i {
+      color: #56e4ce;
+      font-style: normal;
+    }
+    small,
+    summary {
+      font-size: 12px;
+      color: #577085;
+    }
+    header small {
+      color: #bccedf;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #d5dee6;
+      background: white;
+      color: inherit;
+      padding: 9px 11px;
+      border-radius: 8px;
+      min-width: 0;
+    }
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      font-weight: bold;
+      font-size: 13px;
+      color: #223344;
+    }
+    button:hover,
+    .on {
+      background: #d6faf3;
+      border-color: #00ab97;
+    }
+    .primary {
+      background: #59e2ce;
+      border: 0;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 365px;
+      min-height: calc(100vh - 74px);
+    }
+    article {
+      min-width: 0;
+      padding: 24px 4%;
+      background: radial-gradient(ellipse at center, #fff, #e2eaf1);
+      display: flex;
+      flex-direction: column;
+    }
+    aside {
+      background: white;
+      padding: 24px;
+      box-shadow: -5px 0 30px #15233809;
+    }
+    section,
+    nav,
+    label {
+      justify-content: space-between;
+    }
+    nav,
+    footer {
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 28px;
+      letter-spacing: -1px;
+      margin: 6px 0;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0 0 14px;
+    }
+    b {
+      color: #08796f;
+      font: bold 11px monospace;
+      letter-spacing: 1px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #e5eaf0;
+      margin: 20px 0;
+    }
+    label {
+      margin: 9px 0;
+    }
+    input[type="number"] {
+      width: 92px;
+      text-align: right;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #008e82;
+      padding: 0;
+    }
+    #view {
+      flex: 1;
+      position: relative;
+      min-height: 380px;
+    }
+    canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    #tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    #tools button {
+      background: #ffffffbb;
+    }
+    footer {
+      background: #ffffffdf;
+      border-radius: 14px;
+      padding: 15px;
+      justify-content: space-around;
+    }
+    footer strong {
+      display: block;
+      margin-top: 5px;
+    }
+    #choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+    #choices button {
+      padding: 9px 2px;
+      line-height: 1.55;
+    }
+    #status {
+      background: #e2f9f4;
+      padding: 12px;
+      border-radius: 9px;
+      line-height: 1.6;
+      margin: 12px 0;
+    }
+    details {
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+    #bar {
+      margin: 10px 0;
+    }
+    #error {
+      color: #ac330d;
+    }
+    @media (max-width: 850px) {
+      main {
+        display: block;
+      }
+      #view {
+        min-height: 48vh;
+      }
+      header small {
+        display: none;
+      }
+      aside {
+        padding: 20px;
+      }
+      footer strong {
+        font-size: 17px;
+      }
+    }
+    @media print {
+      header button,
+      nav,
+      #tools,
+      #bar,
+      details,
+      input[type="range"],
+      #fit,
+      #auto {
+        display: none;
+      }
+      main {
+        display: block;
+      }
+      #view {
+        height: 320px;
+        min-height: 0;
+      }
+      aside {
+        padding: 10px;
+      }
+      #choices {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      article {
+        padding: 0;
+      }
+      hr {
+        margin: 8px;
+      }
+      label {
+        display: inline-flex;
+        margin: 5px;
+      }
+      * {
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+  <header>
+    <strong><i>◩</i> Forma Studio</strong
+    ><small> / &nbsp; MASSIVIT 1800 &nbsp; · &nbsp; CONCEPT</small
+    ><span style="flex: 1"></span><button id="lang">EN</button
+    ><button id="pdf">PDF ↗</button
+    ><button class="primary" id="upload" data-en="↑ Import 3D">
+      ↑ Importer en 3D</button
+    ><input id="file" hidden type="file" accept=".obj,.stl" />
+  </header>
+  <main>
+    <article>
+      <nav>
+        <div>
+          <b>GDP &nbsp; / &nbsp; 3D STUDIO</b>
+          <h1 id="name"></h1>
+        </div>
+        <select id="demo" aria-label="Demo">
+          <option>Helix 01</option>
+          <option>Ripple 02</option>
+          <option>Orbit 03</option>
+        </select>
+      </nav>
+      <section>
+        <small data-en="Drop STL or OBJ · Local processing · 60 MB"
+          >Déposez un STL ou OBJ · Traitement local · 60 Mo</small
+        ><input type="color" value="#088d97" id="tint" aria-label="Color" />
+      </section>
+      <div id="error" role="alert"></div>
+      <div id="view"></div>
+      <nav id="tools">
+        <button id="reset">↺ 3D</button
+        ><button id="top" data-en="Top">Dessus</button
+        ><button id="spin">360°</button
+        ><button id="bed" data-en="Chamber">Volume</button
+        ><button id="wire" data-en="Mesh">Maillage</button
+        ><button id="png">↓ PNG</button>
+      </nav>
+      <section id="bar">
+        <button id="play" data-en="▶ Simulate">▶ Simuler</button
+        ><input
+          type="range"
+          id="slice"
+          min="0"
+          max="1000"
+          value="1000"
+          aria-label="Simulation"
+        /><small id="progress"></small>
+      </section>
+      <footer id="stats"></footer>
+    </article>
+    <aside>
+      <h2 data-en="01　Dimensions">01　Dimensions</h2>
+      <label
+        ><span data-en="Height (mm)">Hauteur (mm)</span
+        ><input id="h" type="number" min="1" max="100000" value="1500" /></label
+      ><input
+        id="slider"
+        type="range"
+        min="10"
+        max="4000"
+        step="10"
+        value="1500"
+        aria-label="Height"
+      />
+      <div id="status"></div>
+      <section>
+        <button id="fit" data-en="Fit to chamber">Taille maximale</button
+        ><button id="auto" data-en="Stable face">Face stable</button>
+      </section>
+      <hr />
+      <h2 data-en="02　Compare placements">02　Comparer les placements</h2>
+      <div id="choices"></div>
+      <p>
+        <small
+          data-en="Axes at constant scale · Theoretical sections / max height in mm"
+          >Axes à échelle constante · Sections théoriques / hauteur maxi en
+          mm</small
+        >
+      </p>
+      <hr />
+      <h2 data-en="03　Production">03　Production</h2>
+      <label
+        ><span data-en="Layer (mm)">Couche (mm)</span
+        ><select id="layer">
+          <option>0.8</option>
+          <option selected>1.3</option>
+          <option>1.8</option>
+        </select></label
+      >
+      <label
+        ><span data-en="Wall (mm)">Paroi (mm)</span
+        ><input id="wall" type="number" min="1" max="30" value="3" step=".5"
+      /></label>
+      <label
+        ><span data-en="Quantity">Quantité</span
+        ><input id="qty" type="number" min="1" max="999" value="1"
+      /></label>
+      <label
+        ><span data-en="Finish">Finition</span
+        ><select id="finish">
+          <option value="raw" data-en="Raw">Brut</option>
+          <option value="primer" data-en="Primer">Apprêt</option>
+          <option value="paint" data-en="Paint">Peinture</option>
+        </select></label
+      >
+      <details>
+        <summary data-en="Cost assumptions">Hypothèses de calcul</summary>
+        <div id="rates"></div>
+      </details>
+      <p>
+        <small
+          data-en="Independent simulation. Validate costs, placement and cuts with the workshop. Assembly excluded."
+          >Simulation indépendante. Coûts, placement et découpe à valider en
+          atelier. Assemblage exclu.</small
+        >
+      </p>
+    </aside>
+  </main>
+  <script>
+    /*bundle*/
+  </script>
+</html>
