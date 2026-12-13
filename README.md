@@ -1,6 +1,6 @@
 # Massivit Studio — Massivit 1800
 
-Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. No external service, tracking or model upload. Nine procedural objects are included. Drop STL or OBJ files in millimetres. Additional meshes can be dragged on the plate. Estimates and simulation cover the main object only. Sharing omits local meshes, copies and custom orientation. Machine geometry and motion are illustrative. Use PDF to open the browser print dialog.
+Independent French / English concept for large-format printing. Open index.html directly in a modern WebGL 2 browser. Models stay local. Optional Massi chat uses OpenRouter. Nine procedural objects are included. Drop STL or OBJ files in millimetres. Additional meshes can be dragged on the plate. Estimates and simulation cover the main object only. Sharing omits local meshes, copies and custom orientation. Machine geometry and motion are illustrative. Use PDF to open the browser print dialog.
 
 ## Development
 
@@ -14,3 +14,9 @@ Orientation rows permute axes while preserving scale. Fit maximizes scale in the
 Cost assumptions are editable examples, not manufacturer pricing. Shell mass uses mesh area × thickness × density plus 15%. Print time uses area / layer height / speed. Setup is charged once. Primer and paint use one and two finishing passes respectively. Assembly and taxes excluded. Validate all results with the workshop.
 
 Built with Three.js (see THREE-LICENSE.txt).
+
+## Massi
+
+The two mascot images are bundled into index.html. Local shortcuts read the active estimate without sending data. Free-form chat on GitHub Pages sends the last three AI exchanges and the typed question through the separate Vercel function to OpenRouter (free models only). No automatic model, file name or price uploads. Reload or clear to forget the conversation in the page. Availability and accuracy vary. Local shortcuts also work offline.
+
+Deploy API changes separately from massi-service with vercel --prod. Configure OPENROUTER_API_KEY only in Vercel production. Origin filtering and a per-instance IP throttle are best effort, not authentication.

@@ -1,3 +1,4 @@
+import { setupMassi } from "./massi";
 import QRCode from "qrcode";
 import { machine, object } from "./showcase";
 import * as T from "three";
@@ -851,3 +852,11 @@ async function start() {
   frame();
 }
 start();
+setupMassi(() => {
+  if (!model || !quote || document.querySelector("aside input:invalid")) return;
+  return {
+    quote,
+    quantity: +$("qty").value,
+    placements: placements(model.size, scale),
+  };
+});

@@ -4,6 +4,7 @@ const js = (
   await build({
     entryPoints: ["studio.ts"],
     bundle: true,
+    loader: { ".webp": "dataurl" },
     minify: true,
     write: false,
   })
