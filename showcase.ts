@@ -1,0 +1,144 @@
+import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+export function object(j: number) {
+  const parts: T.BufferGeometry[] = [];
+  const add = (g: T.BufferGeometry, x = 0, y = 0, z = 0) => {
+    const b = g.index ? g.toNonIndexed() : g;
+    b.deleteAttribute("uv");
+    b.computeVertexNormals();
+    parts.push(b.translate(x, y, z));
+  };
+  const lathe = (profile: number[][]) =>
+    add(
+      new T.LatheGeometry(
+        profile.map(([r, y]) => new T.Vector2(r, y)),
+        96,
+      ),
+    );
+  if (j === 3) {
+    lathe([
+      [0, 0],
+      [0.21, 0],
+      [0.21, 0.09],
+      [0.13, 0.14],
+      [0.04, 0.2],
+      [0.035, 0.42],
+      [0.22, 0.58],
+      [0.28, 0.8],
+      [0.31, 1],
+      [0.28, 1],
+      [0.25, 0.8],
+      [0.18, 0.61],
+      [0, 0.49],
+    ]);
+    for (const x of [-0.28, 0.28])
+      add(
+        new T.TorusGeometry(0.15, 0.024, 12, 48).scale(0.82, 1.3, 1),
+        x,
+        0.76,
+      );
+  } else if (j === 4) {
+    lathe([
+      [0, 0],
+      [0.3, 0],
+      [0.33, 0.06],
+      [0.33, 0.57],
+      [0.31, 0.65],
+      [0.1, 0.74],
+      [0.1, 0.8],
+      [0.2, 0.8],
+      [0.2, 1],
+      [0, 1],
+    ]);
+    parts[0].scale(1, 1, 0.65);
+  } else if (j === 5) {
+    for (let i = 0; i < 17; i++)
+      add(
+        new T.TorusGeometry(0.52, 0.026, 10, 64, Math.PI).scale(
+          1,
+          1.6 + 0.3 * Math.cos(i * 0.38),
+          1,
+        ),
+        0,
+        0,
+        (i - 8) * 0.055,
+      );
+    for (const x of [-0.52, 0.52])
+      add(new T.BoxGeometry(0.09, 0.08, 1), x, 0.02);
+  } else if (j === 6) {
+    lathe([
+      [0, 0],
+      [0.29, 0],
+      [0.29, 0.07],
+      [0.23, 0.12],
+      [0.25, 0.16],
+      [0.16, 0.22],
+      [0.1, 0.52],
+      [0.18, 0.58],
+      [0.18, 0.62],
+      [0.1, 0.64],
+      [0, 0.66],
+    ]);
+    add(new T.SphereGeometry(0.19, 48, 32), 0, 0.81);
+  } else if (j === 7) {
+    for (let i = 0; i < 35; i++)
+      add(
+        new T.BoxGeometry(0.45, 0.029, 0.45).rotateY(i * 0.095),
+        0,
+        i * 0.029,
+      );
+  } else {
+    for (let i = -9; i <= 9; i++)
+      add(
+        new T.BoxGeometry(0.041, 0.44 + 0.29 * (i / 9) ** 2, 0.7),
+        i * 0.044,
+        0.22 + 0.145 * (i / 9) ** 2,
+      );
+    add(new T.BoxGeometry(0.84, 0.72, 0.11).rotateX(-0.18), 0, 0.63, -0.31);
+  }
+  return mergeGeometries(parts).rotateX(Math.PI / 2);
+}
+export function machine() {
+  const root = new T.Group(),
+    head = new T.Group(),
+    doors = [];
+  const box = (parent, w, h, d, x, y, z, color = 0x293d4d, opacity = 1) => {
+    const m = new T.Mesh(
+      new T.BoxGeometry(w, h, d),
+      new T.MeshStandardMaterial({
+        color,
+        opacity,
+        transparent: opacity < 1,
+        depthWrite: opacity === 1,
+      }),
+    );
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  };
+  box(root, 1750, 180, 1360, 0, -94, 0);
+  box(root, 1750, 150, 1360, 0, 1960, 0, 0xe5edf4);
+  box(root, 1590, 15, 12, 0, 1930, 686, 0x12eac8);
+  for (const s of [-1, 1]) {
+    for (const z of [-600, 600])
+      box(root, 100, 1880, 110, s * 820, 940, z, 0x9caebb);
+    box(root, 16, 1840, 1100, s * 820, 940, 0, 0x7ccada, 0.1);
+    const door = new T.Group();
+    root.add(door);
+    doors.push(door);
+    door.position.set(s * 770, 0, 670);
+    box(door, 760, 1840, 18, -s * 380, 932, 0, 0x6bbacb, 0.18);
+    box(door, 30, 1860, 32, -s * 750, 932, 0);
+    box(door, 24, 320, 46, -s * 710, 920, 34, 0x15dfc3);
+  }
+  root.add(head);
+  box(head, 1550, 36, 64, 0, 115, 0);
+  const carriage = new T.Group();
+  head.add(carriage);
+  for (const x of [-56, 56]) {
+    box(carriage, 94, 105, 90, x, 78, 0, 0x0fbbaa);
+    box(carriage, 26, 28, 26, x, 13, 0, 0xe6eaf0);
+  }
+  root.visible = false;
+  return { root, doors, head, carriage };
+}
