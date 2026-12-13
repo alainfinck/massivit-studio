@@ -1279,3 +1279,61 @@ body:has(#welcome[open]) {
     display: none;
   }
 }
+#shopLogo:not([hidden]) {
+  display: block;
+  width: 145px;
+  background: white;
+  border-radius: 8px;
+  padding: 4px;
+  margin: 6px 0;
+}
+#atlas {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+}
+#atlas:active {
+  cursor: grabbing;
+}
+#earth svg {
+  pointer-events: none;
+}
+#earth path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 0.7px;
+}
+#zoomReset {
+  font-size: 12px;
+  min-width: 52px;
+}
+#earth .shop-pin {
+  cursor: pointer;
+}
+#supportPanel {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #6b4936;
+  border-radius: 12px;
+  background: #201e26;
+}
+#supportPanel label {
+  margin: 0 0 4px;
+  color: #ffb36b;
+  font-weight: bold;
+}
+#supportDensity {
+  padding: 5px;
+}
+#tools #supports.on {
+  background: #ffad60;
+  color: #241a11;
+}
+.show #supportPanel {
+  display: none;
+}
+@media print {
+  #supportPanel {
+    display: none;
+  }
+}

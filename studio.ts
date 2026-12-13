@@ -1,3 +1,4 @@
+import { previewSupports } from "./supports";
 import { setupOrders } from "./orders";
 import { placementIcon } from "./placement-icon";
 import hello from "./massi.webp";
@@ -82,6 +83,7 @@ const mat = new T.MeshStandardMaterial({
   clippingPlanes: [clip],
 });
 const mesh = new T.Mesh(new T.BufferGeometry(), mat);
+const renderSupports = previewSupports(scene, mesh, clip);
 const light = new T.DirectionalLight(0xfff4dd, 3),
   rim = new T.DirectionalLight(0xffffff, 3);
 light.position.set(-3, 4, 3);
@@ -594,7 +596,36 @@ view.onlostpointercapture =
       dragging = false;
       controls.enabled = true;
     };
+function updateSupports() {
+  const enabled = $("supports").classList.contains("on");
+  $("supportPanel").hidden = !enabled;
+  const count = renderSupports(enabled && !spread, +$("supportDensity").value);
+  if (!enabled) return;
+  $("supportCount").textContent = spread
+    ? tr("Masqués en vue éclatée", "Hidden in split view")
+    : count === "complex"
+      ? tr("Maillage trop complexe", "Mesh too complex")
+      : count === "0"
+        ? tr("Aucun appui détecté", "No support points detected")
+        : tr("Appuis simulés · ", "Preview posts · ") + count;
+}
+$("supports").onclick = () => {
+  const enabled = $("supports").classList.toggle("on");
+  $("supports").setAttribute("aria-pressed", String(enabled));
+  if (enabled) {
+    if (spread) $("explode").click();
+    pause();
+    $("slice").value = 1000;
+  }
+  updateSupports();
+  slice();
+};
+$("supportDensity").onchange = () => {
+  updateSupports();
+  draw();
+};
 function inspect() {
+  updateSupports();
   let overlap = false,
     out = false;
   const boxes = all().map((o) => new T.Box3().setFromObject(o));
@@ -859,6 +890,8 @@ $("share").onclick = () => {
   params.set("d", custom ? "0" : $("demo").selectedIndex);
   params.set("en", en ? "1" : "0");
   params.set("axis", axis);
+  if (!custom && $("supports").classList.contains("on"))
+    params.set("supports", $("supportDensity").value);
   keys.forEach((k) =>
     params.set(k, k === "surface" ? $("surface").selectedIndex : $(k).value),
   );
@@ -926,6 +959,11 @@ async function start() {
   $("surface").oninput();
   update();
   frame();
+  const density = params.get("supports");
+  if (density && ["12", "22", "36"].includes(density)) {
+    $("supportDensity").value = density;
+    $("supports").click();
+  }
 }
 function snapshot() {
   if (!model || !quote || document.querySelector("aside input:invalid")) return;

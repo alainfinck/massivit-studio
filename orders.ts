@@ -1,3 +1,4 @@
+import fabeon from "./fabeon.webp";
 import land from "./land.json";
 import { nearby, shops, type Point } from "./network";
 import massi from "./massi.webp";
@@ -44,13 +45,13 @@ export function setupOrders(snapshot) {
           <div class="map-frame"><div id="atlas"><div id="earth">
           <svg viewBox="0 0 3600 1800" aria-hidden="true"><path fill-rule="evenodd" d="${land}"/></svg>
           <i hidden id="originPin"></i></div></div>
-          <div class="zoom"><button id="zoomIn" aria-label="Zoom in / Agrandir">+</button><button id="zoomOut" aria-label="Zoom out / Réduire">−</button></div></div>
+          <div class="zoom"><button id="zoomIn" aria-label="Zoom in / Agrandir">+</button><button id="zoomReset" aria-label="Reset zoom / Réinitialiser le zoom">1×</button><button id="zoomOut" aria-label="Zoom out / Réduire">−</button></div></div>
           <div class="map-key"><span>●　${shops.length} ${tr("demo studios", "ateliers de démo")}</span><span>◆　${tr("Your location", "Ta position")}</span><small>Natural Earth</small></div>
         </div>
         <div class="order-summary">
           <b>${tr("PRINT STUDIO", "IMPRIMEUR")}</b>
           <select id="shopList" aria-label="Print studio / Imprimeur"></select>
-          <div id="shopName"></div><small id="shopInfo"></small>
+          <img hidden id="shopLogo" alt="Fabéon HubAcademy"><div id="shopName"></div><small id="shopInfo"></small>
           <hr><b>${tr("MAIN PART ONLY", "PIÈCE PRINCIPALE")}</b>
           <div id="orderPart"></div><small>${dims} · ${q.parts} ${q.parts === 1 ? "section" : "sections"}</small>
           <div class="order-price">${tr("Est. excl. tax", "Estimation HT")}<strong>${total}</strong></div>
@@ -81,15 +82,91 @@ export function setupOrders(snapshot) {
       atlas.scrollTop =
         ((90 - lat) / 180) * earth.clientHeight - atlas.clientHeight / 2;
     }
-    function resize(n: number) {
-      zoom = n;
+    function resize(n: number, anchor?: { x: number; y: number }) {
+      const next = Math.max(1, Math.min(32, n));
+      const ratio = next / zoom;
+      const left = atlas.scrollLeft,
+        top = atlas.scrollTop;
+      zoom = next;
       earth.style.width = zoom * 100 + "%";
-      (find("zoomIn") as HTMLButtonElement).disabled = zoom === 8;
+      (find("zoomIn") as HTMLButtonElement).disabled = zoom === 32;
       (find("zoomOut") as HTMLButtonElement).disabled = zoom === 1;
-      center();
+      find("zoomReset").textContent = +zoom.toFixed(1) + "×";
+      if (!anchor) center();
+      else {
+        atlas.scrollLeft = (left + anchor.x) * ratio - anchor.x;
+        atlas.scrollTop = (top + anchor.y) * ratio - anchor.y;
+      }
     }
     find("zoomIn").onclick = () => resize(zoom * 2);
     find("zoomOut").onclick = () => resize(zoom / 2);
+    find("zoomReset").onclick = () => resize(1);
+    function relative(x: number, y: number) {
+      const rect = atlas.getBoundingClientRect();
+      return { x: x - rect.left, y: y - rect.top };
+    }
+    atlas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+        resize(
+          zoom * Math.exp(-Math.max(-200, Math.min(200, delta)) * 0.004),
+          relative(e.clientX, e.clientY),
+        );
+      },
+      { passive: false },
+    );
+    const pointers = new Map<number, PointerEvent>();
+    function gesture() {
+      const [a, b = a] = pointers.values();
+      return {
+        center: relative(
+          (a.clientX + b.clientX) / 2,
+          (a.clientY + b.clientY) / 2,
+        ),
+        distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      };
+    }
+    let dragged = false;
+    atlas.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      if (!pointers.size) dragged = false;
+      pointers.set(e.pointerId, e);
+      (e.target as Element).setPointerCapture(e.pointerId);
+      if (pointers.size > 1) dragged = true;
+    };
+    atlas.onpointermove = (e) => {
+      const previous = pointers.get(e.pointerId);
+      if (!previous) return;
+      if (
+        !dragged &&
+        Math.hypot(e.clientX - previous.clientX, e.clientY - previous.clientY) <
+          4
+      )
+        return;
+      dragged = true;
+      const before = gesture();
+      pointers.set(e.pointerId, e);
+      const after = gesture();
+      if (before.distance > 0 && after.distance > 0)
+        resize((zoom * after.distance) / before.distance, before.center);
+      atlas.scrollLeft += before.center.x - after.center.x;
+      atlas.scrollTop += before.center.y - after.center.y;
+    };
+    atlas.onpointerup =
+      atlas.onpointercancel =
+      atlas.onlostpointercapture =
+        (e) => {
+          pointers.delete(e.pointerId);
+        };
+    atlas.addEventListener(
+      "click",
+      (e) => {
+        if (dragged && e.detail) e.stopPropagation();
+      },
+      true,
+    );
     const markers = shops.map(([city, studio, lat, lon], i) => {
       const marker = document.createElement("button");
       marker.className = "shop-pin";
@@ -107,6 +184,9 @@ export function setupOrders(snapshot) {
         m.setAttribute("aria-pressed", String(i === id)),
       );
       const [city, studio] = shops[id];
+      const logo = find("shopLogo") as HTMLImageElement;
+      logo.hidden = studio !== "Fabeon";
+      if (!logo.hidden) logo.src = fabeon;
       find("shopName").textContent = studio + " · " + city;
       find("shopInfo").textContent =
         "Massivit 1800" +

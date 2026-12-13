@@ -76,3 +76,27 @@ test("demo studios are sorted by distance without losing their map ids", () => {
   assert.equal(nearby([-37, -179])[0].shop[0], "Auckland");
   assert.equal(nearby().find((r) => r.id === results[0].id)?.shop[0], "Lyon");
 });
+
+import { BoxGeometry, Matrix4 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { sampleSupports } from "./supports";
+
+test("preview supports reach the cantilever but never cross its base", () => {
+  const base = new BoxGeometry(2, 8, 4).translate(0, 4, 0);
+  const ledge = new BoxGeometry(10, 2, 4).translate(0, 9, 0);
+  const t = new Matrix4();
+  assert.equal(sampleSupports(base, t, 10).points.length, 0);
+  const part = mergeGeometries([base, ledge]);
+  const { points } = sampleSupports(part, t, 10);
+  assert.equal(points.length, 32);
+  assert.ok(points.every((p) => Math.abs(p.x) > 1 && p.y === 8));
+  assert.equal(sampleSupports(part.toNonIndexed(), t, 20).points.length, 128);
+  assert.equal(
+    sampleSupports(
+      part,
+      new Matrix4().makeRotationX(Math.PI).setPosition(0, 10, 0),
+      10,
+    ).points.length,
+    0,
+  );
+});

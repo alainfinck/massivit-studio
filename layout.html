@@ -379,6 +379,13 @@
         <button id="machine" data-en="Machine">Machine</button
         ><button id="door" data-en="Doors">Portes</button
         ><button id="explode" data-en="Split view">Éclaté</button
+        ><button
+          id="supports"
+          aria-pressed="false"
+          aria-controls="supportPanel"
+          data-en="Supports"
+        >
+          Supports</button
         ><button id="show">Showroom</button><button id="reset">↺ 3D</button
         ><button id="top" data-en="Top">Dessus</button
         ><button id="spin">360°</button
@@ -386,6 +393,22 @@
         ><button id="wire" data-en="Mesh">Maillage</button
         ><button id="png">↓ PNG</button>
       </nav>
+      <div id="supportPanel" hidden>
+        <label
+          ><span id="supportCount" role="status"></span
+          ><select id="supportDensity" aria-label="Support density / Densité">
+            <option value="12" data-en="Sparse">Espacés</option>
+            <option value="22" selected data-en="Medium">Moyens</option>
+            <option value="36" data-en="Dense">Denses</option>
+          </select></label
+        >
+        <small
+          data-en="Bed to main part only · Preview excluded from estimates. GDP rarely needs supports. Verify in Massivit Smart."
+          >Du plateau à la pièce principale uniquement · Aperçu hors devis. Le
+          GDP nécessite rarement des supports. Vérifie dans Massivit
+          Smart.</small
+        >
+      </div>
       <section id="bar">
         <button id="play" data-en="▶ Simulate">▶ Simuler</button
         ><input

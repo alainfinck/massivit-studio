@@ -9,7 +9,7 @@ Node 22, npm install, npm test, npm run build. Commit index.html with source cha
 ## Scope
 
 Build volume from the original impression3D.xyz profile, 1450 × 1110 × 1800 mm. Source: [Massivit GDP brochure](https://www.massivit3d.com/wp-content/uploads/2023/05/Product-Brochure-%E2%80%93-Massivit-GDP_digital_version-accisble.pdf).
-Orientation rows permute axes while preserving scale. Fit maximizes scale in the selected orientation. Contact search is a heuristic. Section counts are bounding-box subdivisions. Animation is a horizontal clipping plane. No toolpaths, actual mesh splitting, supports, stability guarantee or printer control.
+Orientation rows permute axes while preserving scale. Fit maximizes scale in the selected orientation. Contact search is a heuristic. Section counts are bounding-box subdivisions. Animation is a horizontal clipping plane. No toolpaths, actual mesh splitting, production supports, stability guarantee or printer control.
 
 Cost assumptions are editable examples, not manufacturer pricing. Shell mass uses mesh area × thickness × density plus 15%. Print time uses area / layer height / speed. Setup is charged once. Primer and paint use one and two finishing passes respectively. Assembly and taxes excluded. Validate all results with the workshop.
 
@@ -24,3 +24,5 @@ Deploy API changes separately from massi-service with vercel --prod. Configure O
 ## Demo print network
 
 The demo includes Fabeon in Illkirch and 34 fictional studios. Use the optional browser location or a starting location to sort by great-circle distance. The demo sends no order or location data to a studio. The map uses [Natural Earth land polygons at 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), projected to a 3600 × 1800 equirectangular SVG path in land.json.
+
+The optional Supports tool samples the first surface above the plate on the main mesh, showing orange posts where the sampled underside lies within 35° of horizontal. This visual heuristic can miss narrow features, internal overhangs or collisions with copies. It is not a manufacturer threshold or a printable support file. Posts do not change estimates. Validate in Massivit Smart.
