@@ -9,39 +9,101 @@ export function setupMassi(snapshot) {
   panel.setAttribute("aria-labelledby", "massiTitle");
   panel.innerHTML = `
     <div class="m-top">
-      <img width="66" alt="">
-      <div><strong id="massiTitle">Massi</strong><br><small data-en="Studio assistant · 1800">Assistant du studio · 1800</small></div>
-      <button data-en="Clear">Effacer</button><button aria-label="Fermer / Close">✕</button>
+      <div><strong id="massiTitle">Massi</strong><small data-en="Studio assistant">Assistant du studio</small></div>
+      <button class="m-clear" data-en="Clear">Effacer</button>
+      <button class="m-min" aria-label="Minimize / Réduire">−</button>
+      <button class="m-close" aria-label="Close / Fermer">×</button>
     </div>
-    <div role="log" tabindex="0">
-      <div class="m-intro"><img width="132" alt=""><div data-en="Hi, I’m Massi! Check your main part here or ask me about the studio.">Bonjour, je suis Massi ! Vérifie ta pièce principale ici ou pose-moi une question sur le studio.</div></div>
+    <div role="log" tabindex="0" aria-label="Massi">
+      <div class="m-intro m-reply"><strong data-en="Hi, I’m Massi!">Salut, je suis Massi !</strong><div data-en="What would you like to check on your part? Pick a shortcut or ask me a question.">Que veux-tu vérifier sur ta pièce ? Choisis un raccourci ou pose-moi une question.</div></div>
     </div>
-    <div class="m-options">
-      <button data-en="Does it fit?">Ça rentre ?</button>
-      <button data-en="Orientation">Orientation</button>
-      <button data-en="Cost & time">Coût et durée</button>
+    <div class="m-stage">
+      <img alt="Massi">
+      <div class="m-options">
+        <button><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span data-en="Does it fit?">Ça rentre ?</span></button>
+        <button><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg><span data-en="Orientation">Orientation</span></button>
+        <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span data-en="Cost & time">Coût et durée</span></button>
+      </div>
     </div>
-    <form><input required maxlength="800" autocomplete="off"><button class="primary" data-en="Send">Envoyer</button></form>
-    <small data-en="Shortcuts work locally. Sending a question shares typed messages and AI replies with OpenRouter and its providers. Keep sensitive data out. Verify answers.">Raccourcis locaux. L’envoi partage tes messages saisis et les réponses IA avec OpenRouter et ses fournisseurs. Évite les données sensibles. Vérifie les réponses.</small>`;
-  document.body.append(panel);
-  const [avatar, welcome] = panel.querySelectorAll("img");
-  avatar.src = welcome.src = hello;
-  const [clear, close, ...buttons] = panel.querySelectorAll("button");
+    <form><textarea rows="1" required maxlength="800" autocomplete="off"></textarea><button class="primary" aria-label="Send / Envoyer"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+    <small data-en="Shortcuts stay local. Chat goes to OpenRouter and its providers. Avoid sensitive data. Verify AI answers.">Raccourcis locaux. Chat transmis à OpenRouter et ses fournisseurs. Évite les données sensibles. Vérifie les réponses.</small>`;
+  const mini = document.createElement("button");
+  mini.id = "massiMini";
+  mini.hidden = true;
+  mini.innerHTML = '<img width="48" alt=""> Massi ↗';
+  mini.querySelector("img")!.src = hello;
+  document.body.append(panel, mini);
+  const avatar = panel.querySelector("img")!;
+  avatar.src = hello;
+  const [clear, minimize, close, ...buttons] = panel.querySelectorAll("button");
   const log = panel.querySelector<HTMLElement>("[role=log]")!;
-  const input = panel.querySelector("input")!;
+  const input = panel.querySelector("textarea")!;
   const form = panel.querySelector("form")!;
   const tr = (fr: string, en: string) =>
     document.documentElement.lang === "en" ? en : fr;
   const history: string[] = [];
   let pending: AbortController | undefined;
-  launcher.onclick = () => {
+  function setLanguage() {
     input.placeholder = tr("Ta question à Massi…", "Ask Massi…");
     input.setAttribute("aria-label", input.placeholder);
-    panel.showModal();
+  }
+  document.getElementById("lang")!.addEventListener("click", setLanguage);
+  const tip = document.getElementById("massiTip")!;
+  function expanded(open: boolean) {
+    for (const button of [launcher, tip, mini]) {
+      button.setAttribute("aria-controls", "massi");
+      button.setAttribute("aria-expanded", String(open));
+    }
+  }
+  // Keep the composer above the on-screen keyboard on touch devices.
+  function fitViewport() {
+    const viewport = window.visualViewport;
+    if (!viewport || !matchMedia("(pointer:coarse)").matches) return;
+    panel.classList.toggle("compact", viewport.height < 500);
+    panel.style.setProperty("--chat-height", viewport.height + "px");
+    panel.style.setProperty(
+      "--keyboard",
+      Math.max(0, innerHeight - viewport.height - viewport.offsetTop) + "px",
+    );
+  }
+  window.visualViewport?.addEventListener("resize", fitViewport);
+  window.visualViewport?.addEventListener("scroll", fitViewport);
+  expanded(false);
+  launcher.onclick = mini.onclick = () => {
+    mini.hidden = true;
+    setLanguage();
+    fitViewport();
+    if (!panel.open) panel.show();
+    expanded(true);
     log.scrollTop = log.scrollHeight;
+    if (matchMedia("(pointer:fine)").matches)
+      input.focus({ preventScroll: true });
   };
-  close.onclick = () => panel.close();
+  function hide(reduce: boolean) {
+    panel.close();
+    expanded(false);
+    mini.hidden = !reduce;
+    if (reduce) mini.focus({ preventScroll: true });
+  }
+  close.onclick = () => hide(false);
+  minimize.onclick = () => hide(true);
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.key === "Escape" &&
+      panel.open &&
+      !document.querySelector("dialog:modal") &&
+      !document.fullscreenElement
+    )
+      hide(false);
+  });
+  input.onkeydown = (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  };
   function busy(value: boolean) {
+    panel.classList.toggle("thinking", value);
     avatar.src = value ? search : hello;
     for (const button of buttons) button.disabled = value;
     input.readOnly = value;
@@ -60,7 +122,10 @@ export function setupMassi(snapshot) {
     p.className = user ? "m-user" : "m-reply";
     p.textContent = text;
     log.append(p);
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = Math.min(
+      log.scrollHeight - log.clientHeight,
+      p.offsetTop - 8,
+    );
     return p;
   }
   function local(i: number) {
@@ -142,6 +207,7 @@ export function setupMassi(snapshot) {
     const controller = (pending = new AbortController());
     busy(true);
     const wait = say(tr("Massi réfléchit…", "Massi is thinking…"));
+    wait.classList.add("m-wait");
     const timer = setTimeout(() => controller.abort(), 32000);
     try {
       const response = await fetch(
@@ -159,10 +225,12 @@ export function setupMassi(snapshot) {
       if (!response.ok) throw Error();
       const { answer } = await response.json();
       if (pending !== controller) return;
+      wait.remove();
       history.push(question, answer);
       say(answer);
     } catch {
       if (pending !== controller) return;
+      wait.remove();
       input.value = question;
       say(
         tr(
