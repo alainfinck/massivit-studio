@@ -190,13 +190,41 @@ export function machine() {
     box(door, 24, 320, 46, -s * 710, 920, 34, 0xbaf52e);
   }
   root.add(head);
-  box(head, 1550, 36, 64, 0, 115, 0);
-  const carriage = new T.Group();
-  head.add(carriage);
-  for (const x of [-56, 56]) {
-    box(carriage, 94, 105, 90, x, 78, 0, 0x0fbbaa);
-    box(carriage, 26, 28, 26, x, 13, 0, 0xe6eaf0);
+  for (const x of [-768, 768]) {
+    box(head, 42, 52, 1240, x, 115, 0, 0x535566);
   }
+  const gantry = new T.Group();
+  head.add(gantry);
+  box(gantry, 1550, 36, 64, 0, 115, 0);
+  const carriage = new T.Group();
+  gantry.add(carriage);
+  for (const x of [-56, 56]) {
+    box(carriage, 104, 96, 114, x, 96, 0, 0x242634);
+    box(carriage, 92, 65, 12, x, 100, 61, 0x0fbbaa);
+    box(carriage, 78, 12, 14, x, 78, 62, 0xbaf52e);
+    const nozzle = new T.Mesh(
+      new T.CylinderGeometry(33, 10, 48, 16),
+      new T.MeshStandardMaterial({
+        color: 0xe6eaf0,
+        metalness: 0.4,
+        roughness: 0.35,
+      }),
+    );
+    nozzle.position.set(x, 24, 0);
+    carriage.add(nozzle);
+  }
+  const contact = new T.Group();
+  contact.position.set(-56, 5, 0);
+  contact.add(
+    new T.Mesh(
+      new T.SphereGeometry(13, 16, 10),
+      new T.MeshBasicMaterial({ color: 0xffeafa }),
+    ),
+  );
+  const glow = new T.PointLight(0xbe65ff, 12500, 170);
+  glow.position.y = 22;
+  contact.add(glow);
+  carriage.add(contact);
   root.visible = false;
-  return { root, doors, head, carriage };
+  return { root, doors, head, gantry, carriage, contact };
 }

@@ -62,7 +62,8 @@ renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 view.append(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.autoRotateSpeed = 2;
+const orbitSpeed = 0.45; // ~40° across the front during the 15 s demo.
+controls.autoRotateSpeed = orbitSpeed;
 const chamber = new T.LineSegments(
   new T.EdgesGeometry(new T.BoxGeometry(1450, 1800, 1110)),
   new T.LineBasicMaterial({
@@ -124,15 +125,24 @@ function frame(top = false) {
       ...quote.dimensions,
       rig.root.visible ? 2150 : 1200,
     ) * (spread ? 1.26 : 1);
-  controls.target.set(0, rig.root.visible ? 940 : quote.dimensions[2] / 2, 0);
+  const machineView = rig.root.visible && !top;
+  controls.target.set(
+    0,
+    rig.root.visible ? 940 : quote.dimensions[2] / 2,
+    machineView ? 350 : 0,
+  );
   camera.position
     .copy(controls.target)
     .addScaledVector(
       (top
         ? new T.Vector3(0, 1, 0.0001)
-        : new T.Vector3(0.58, 0.38, 1)
+        : machineView
+          ? new T.Vector3(0.37, 0.12, 1)
+          : new T.Vector3(0.58, 0.38, 1)
       ).normalize(),
-      (d * 2.15) / Math.min(1, camera.aspect),
+      machineView
+        ? Math.max(5050, d * 2.15, 5500 / camera.aspect)
+        : (d * 2.15) / Math.min(1, camera.aspect),
     );
   controls.update();
   draw();
@@ -143,16 +153,34 @@ new ResizeObserver(() => {
   renderer.setSize(view.clientWidth, view.clientHeight, false);
   if (quote) frame();
 }).observe(view);
+function helixRadius(t: number) {
+  return (
+    0.23 + 0.085 * Math.sin(2 * Math.PI * t) - 0.055 * Math.sin(Math.PI * t)
+  );
+}
+function helixFlute(t: number, angle: number) {
+  return 1 + 0.115 * Math.sin(16 * angle + 26 * t);
+}
 function slice() {
   const f = +$("slice").value / 1000;
-  rig.head.position.set(
-    0,
-    Math.min(1800, quote.dimensions[2] * f),
-    Math.sin(f * 45) * Math.min(420, quote.dimensions[1] * 0.35),
+  // Follow the same fluted profile as Helix 01, using the left nozzle.
+  const helix = $("demo").selectedIndex === 0 && axis === "XYZ";
+  const angle = Math.PI / 2 - f * Math.PI * 10;
+  const radius = quote.dimensions[2] * helixRadius(f) * helixFlute(f, angle);
+  const x = helix
+    ? mesh.position.x + radius * Math.cos(angle)
+    : Math.sin(f * 160) * Math.min(590, quote.dimensions[0] * 0.4);
+  const z = helix
+    ? mesh.position.z + radius * Math.sin(angle)
+    : Math.sin(f * 45) * Math.min(420, quote.dimensions[1] * 0.35);
+  rig.head.position.y = Math.min(
+    1735,
+    quote.dimensions[2] * f + (f === 1 ? 52 : 0),
   );
-  rig.carriage.position.x =
-    Math.sin(f * 160) * Math.min(590, quote.dimensions[0] * 0.4);
-  rig.head.visible = f < 1;
+  rig.gantry.position.z = T.MathUtils.clamp(z, -540, 540);
+  rig.carriage.position.x = T.MathUtils.clamp(x + 56, -660, 660);
+  rig.head.visible = !spread && quote.dimensions[2] * f <= 1735;
+  rig.contact.visible = f < 1;
   clip.constant = quote.dimensions[2] * f + (f === 1 ? 0.01 : 0);
   $("progress").textContent = Math.round(f * 100) + "%";
   draw();
@@ -372,7 +400,6 @@ $("bed").onclick = () => {
 let intro = false;
 function spin(active: boolean) {
   controls.autoRotate = active;
-  controls.autoRotateSpeed = intro ? 4 : 2;
   setToggle("spin", active);
 }
 function manualView() {
@@ -492,7 +519,7 @@ function geometry(j) {
   for (let k = 0; k <= 120; k++) {
     const t = k / 120;
     const r = [
-      0.23 + 0.085 * Math.sin(2 * Math.PI * t) - 0.055 * Math.sin(Math.PI * t),
+      helixRadius(t),
       0.26 + 0.07 * Math.cos(6 * Math.PI * t),
       0.15 + 0.22 * Math.sin(Math.PI * t) ** 0.7,
     ][j];
@@ -506,7 +533,11 @@ function geometry(j) {
     const x = p.getX(i),
       z = p.getZ(i),
       t = p.getY(i);
-    const r = 1 + 0.115 * Math.sin(16 * Math.atan2(x, z) + t * [26, 0, -13][j]);
+    const angle = Math.atan2(x, z);
+    const r =
+      j === 0
+        ? helixFlute(t, angle)
+        : 1 + 0.115 * Math.sin(16 * angle + t * [26, 0, -13][j]);
     p.setXYZ(i, x * r, t, z * r);
   }
   geo.rotateX(Math.PI / 2);
@@ -1014,14 +1045,17 @@ async function start() {
       await new Promise<void>((resolve) =>
         welcome.addEventListener("close", () => resolve(), { once: true }),
       );
-    if (
-      quote &&
-      seq === 1 &&
-      welcome.returnValue !== "import" &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      intro = true;
-      $("play").click();
+    if (quote && seq === 1 && welcome.returnValue !== "import") {
+      rig.root.visible = true;
+      rig.doors[0].rotation.y = -1.92;
+      rig.doors[1].rotation.y = 1.92;
+      syncMachine();
+      frame();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        intro = true;
+        $("play").click();
+        slice();
+      }
     }
     return;
   }
