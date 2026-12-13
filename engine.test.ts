@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DEFAULT_RATES as r, DEFAULT_SETTINGS as s, estimate } from "./engine";
+import { readModel } from "./model";
+
+test("a one metre cube uses its surface, not its full volume, for a 3 mm shell", () => {
+  const q = estimate([1000, 1000, 1000], 6000000, s, r);
+  assert.equal(q.surface, 6);
+  assert.ok(Math.abs(q.kg - 22.77) < 0.00001);
+  assert.equal(q.fits, true);
+  assert.equal(q.layers, 770);
+});
+test("doubling the size quadruples shell consumption and flags the machine envelope", () => {
+  const first = estimate([100, 100, 100], 60000, s, r);
+  const double = estimate([100, 100, 100], 60000, { ...s, height: 2000 }, r);
+  assert.equal(double.kg, first.kg * 4);
+  assert.equal(double.fits, false);
+  assert.equal(double.parts, 8);
+});
+test("orientation changes dimensions consistently and batch pricing only charges setup once", () => {
+  const q = estimate([200, 400, 100], 100000, { ...s, orientation: "x" }, r);
+  assert.deepEqual(q.dimensions, [500, 2000, 1000]);
+  const batch = estimate(
+    [200, 400, 100],
+    100000,
+    { ...s, orientation: "x", quantity: 3 },
+    r,
+  );
+  assert.equal(batch.total, r.setup + (q.total - r.setup) * 3);
+});
+test("finer layers cost more machine time and finishing adds cost", () => {
+  const base = estimate([100, 100, 100], 60000, s, r);
+  const finer = estimate(
+    [100, 100, 100],
+    60000,
+    { ...s, layer: 0.8, finish: "paint" },
+    r,
+  );
+  assert.ok(finer.hours > base.hours);
+  assert.ok(finer.total > base.total);
+});
+test("invalid numeric values are rejected", () => {
+  assert.throws(() => estimate([0, 100, 100], 60000, s, r));
+  assert.throws(() =>
+    estimate([100, 100, 100], 60000, { ...s, height: NaN }, r),
+  );
+});
+test("OBJ parsing measures real mesh coordinates and rejects flat geometry", async () => {
+  const model = await readModel(
+    new File(["v 0 0 0\nv 10 0 0\nv 0 20 30\nf 1 2 3"], "test.obj"),
+  );
+  assert.deepEqual(model.size, [10, 20, 30]);
+  assert.equal(model.triangles, 1);
+  model.geometry.dispose();
+  await assert.rejects(() =>
+    readModel(new File(["v 0 0 0\nv 10 0 0\nv 0 20 0\nf 1 2 3"], "flat.obj")),
+  );
+  await assert.rejects(() => readModel(new File(["invalid"], "bad.stl")));
+});
+import { placements } from "./engine";
+test("six rotations keep scale and identify an oversize depth", () => {
+  const rows = placements([1300, 800, 1700], 1);
+  assert.equal(new Set(rows.map((r) => r.axis)).size, 6);
+  assert.equal(rows[0].parts, 1);
+  assert.equal(rows[1].parts, 2);
+  assert.equal(rows[0].maxHeight, 1800);
+});
