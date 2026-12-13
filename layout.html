@@ -247,6 +247,30 @@
     }
     /*theme*/
   </style>
+  <div id="massiLoading" role="status" hidden>
+    <div class="loadingFace" aria-hidden="true">
+      <svg viewBox="0 0 100 70" width="100">
+        <ellipse cx="30" cy="27" rx="5" ry="10" />
+        <ellipse cx="70" cy="27" rx="5" ry="10" />
+        <path
+          d="M37 44Q50 56 63 44"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+    <span data-fr="Chargement de Massi…" data-en="Loading Massi…"
+      >Loading Massi…</span
+    >
+    <div class="loadingTrack" aria-hidden="true"></div>
+  </div>
+  <script>
+    // Paint the small inline loader before the bundled 3D studio arrives.
+    if (!new URLSearchParams(location.hash.slice(1)).has("d"))
+      document.getElementById("massiLoading").hidden = false;
+  </script>
   <dialog id="welcome" aria-labelledby="welcomeTitle">
     <div class="splash">
       <div class="splashTop">

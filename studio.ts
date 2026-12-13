@@ -1061,7 +1061,36 @@ setupMassi(snapshot);
 setupOrders(snapshot);
 
 const welcome = $("welcome");
-$("welcomeMassi").setAttribute("href", hello);
+const stage = welcome.querySelector(".stage");
+const loader = $("massiLoading");
+stage.append(loader);
+loader.hidden = false;
+const mascot = $("welcomeMassi") as SVGImageElement;
+function mascotReady() {
+  clearTimeout(loadLimit);
+  stage.classList.add("ready");
+  loader.hidden = true;
+}
+function mascotFallback() {
+  clearTimeout(loadLimit);
+  loader.classList.add("fallback");
+}
+const loadLimit = window.setTimeout(mascotFallback, 8000);
+mascot.addEventListener("error", mascotFallback, { once: true });
+mascot.addEventListener(
+  "load",
+  async () => {
+    // Wait for the displayed SVG resource, even if a chat avatar is already cached.
+    try {
+      await mascot.decode?.();
+    } catch {
+      /* Some engines only signal load for SVG images. */
+    }
+    mascotReady();
+  },
+  { once: true },
+);
+mascot.setAttribute("href", hello);
 $("massiTip").querySelector("img").src = search;
 $("massiTip").onclick = () => $("askMassi").click();
 $("home").onclick = () => welcome.showModal();

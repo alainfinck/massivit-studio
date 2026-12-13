@@ -552,7 +552,7 @@ body:has(#welcome[open]) {
   filter: drop-shadow(0 14px 15px #05051277);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #welcome[open] .wave {
+  #welcome[open] .stage.ready .wave {
     transform-origin: 60px 254px;
     animation: waveHello 1.85s 0.25s ease-in-out both;
   }
@@ -580,7 +580,8 @@ body:has(#welcome[open]) {
   #welcome[open] #welcomeTitle > em {
     animation-delay: 0.86s;
   }
-  #welcome[open] .hero {
+  #welcome[open] .intro,
+  #welcome[open] .stage.ready .welcomeRobot {
     animation: appear 0.5s ease-out;
   }
   @keyframes appear {
@@ -1461,4 +1462,79 @@ body:has(#welcome[open]) {
 }
 #tools button[aria-pressed="true"]:hover {
   filter: brightness(1.09);
+}
+
+#massiLoading:not([hidden]) {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 15px;
+  color: var(--cyan);
+  font-size: 15px;
+  font-weight: 600;
+}
+body > #massiLoading {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: radial-gradient(ellipse at center, #28203e, #0e0f16 65%);
+}
+.stage #massiLoading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage:not(.ready) .welcomeRobot {
+  visibility: hidden;
+}
+.loadingFace {
+  border-radius: 24px;
+  border: 3px solid #67697c;
+  padding: 0 10px;
+  background: #080d15;
+  box-shadow:
+    0 10px 40px #884aff44,
+    inset 0 0 18px #3ad9ec17;
+}
+.loadingFace svg {
+  display: block;
+  fill: currentColor;
+  filter: drop-shadow(0 0 5px #00e9ff77);
+}
+.loadingTrack {
+  width: 128px;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #3a3750;
+}
+.loadingTrack:before {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--lime);
+}
+#massiLoading.fallback span,
+#massiLoading.fallback .loadingTrack {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loadingTrack:before {
+    animation: massiProgress 0.85s ease-in-out infinite alternate;
+  }
+  @keyframes massiProgress {
+    to {
+      transform: translateX(122%);
+    }
+  }
+}
+@media (max-height: 460px) {
+  .loadingFace svg {
+    width: 62px;
+  }
+  #massiLoading:not([hidden]) {
+    gap: 6px;
+  }
 }
