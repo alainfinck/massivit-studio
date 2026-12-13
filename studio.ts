@@ -889,6 +889,7 @@ welcome.onclose = () => {
 };
 const shared = new URLSearchParams(location.hash.slice(1));
 if (shared.get("en") !== "0") $("lang").click();
+else document.documentElement.lang = "fr";
 let seen = false;
 try {
   seen = sessionStorage.getItem("massivit.welcome") === "seen";
