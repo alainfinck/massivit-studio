@@ -102,7 +102,7 @@ export function machine() {
   const root = new T.Group(),
     head = new T.Group(),
     doors = [];
-  const box = (parent, w, h, d, x, y, z, color = 0x293d4d, opacity = 1) => {
+  const box = (parent, w, h, d, x, y, z, color = 0x363744, opacity = 1) => {
     const m = new T.Mesh(
       new T.BoxGeometry(w, h, d),
       new T.MeshStandardMaterial({
@@ -117,8 +117,8 @@ export function machine() {
     return m;
   };
   box(root, 1750, 180, 1360, 0, -94, 0);
-  box(root, 1750, 150, 1360, 0, 1960, 0, 0xe5edf4);
-  box(root, 1590, 15, 12, 0, 1930, 686, 0x12eac8);
+  box(root, 1750, 150, 1360, 0, 1960, 0, 0x656571);
+  box(root, 1590, 15, 12, 0, 1930, 686, 0xbaf52e);
   for (const s of [-1, 1]) {
     for (const z of [-600, 600])
       box(root, 100, 1880, 110, s * 820, 940, z, 0x9caebb);
@@ -129,7 +129,7 @@ export function machine() {
     door.position.set(s * 770, 0, 670);
     box(door, 760, 1840, 18, -s * 380, 932, 0, 0x6bbacb, 0.18);
     box(door, 30, 1860, 32, -s * 750, 932, 0);
-    box(door, 24, 320, 46, -s * 710, 920, 34, 0x15dfc3);
+    box(door, 24, 320, 46, -s * 710, 920, 34, 0xbaf52e);
   }
   root.add(head);
   box(head, 1550, 36, 64, 0, 115, 0);

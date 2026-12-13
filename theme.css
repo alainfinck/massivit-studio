@@ -190,7 +190,7 @@ dialog h2 {
   header strong {
     width: 100%;
   }
-  header span {
+  header > span {
     display: none;
   }
   header button {
@@ -318,5 +318,459 @@ dialog h2 {
   #askMassi,
   #massi[open] {
     display: none;
+  }
+}
+
+/* Massi's graphite casing, cyan display and lime trim */
+:root {
+  --lime: #c0f337;
+  --cyan: #51eff0;
+  --line: #343645;
+  --ink: #101118;
+}
+body,
+header,
+aside,
+article,
+dialog {
+  background: var(--ink);
+  color: #f5f6fe;
+}
+header {
+  height: auto;
+  min-height: 70px;
+  padding: 10px 2%;
+  border-bottom: 1px solid var(--line);
+}
+header small,
+small {
+  color: #a7abbe;
+}
+header small {
+  font: 11px monospace;
+  letter-spacing: 1px;
+}
+button,
+input,
+select,
+#tools button {
+  background: #242631;
+  border-color: #393c4d;
+  color: #eef0fa;
+  border-radius: 10px;
+}
+button:hover,
+#tools button:hover,
+.on,
+#tools .on,
+.primary {
+  background: var(--lime);
+  color: #151b0a;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.on small,
+button:hover small {
+  color: inherit;
+}
+input[type="range"] {
+  accent-color: var(--lime);
+}
+.wordmark,
+.wordmark:hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: white;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+.mark {
+  display: inline-block;
+  width: 28px;
+  height: 22px;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--lime) 0 7px,
+    transparent 7px 10px
+  );
+  margin-left: 5px;
+}
+#askMassi {
+  color: var(--cyan);
+  background: #123033;
+  border-color: #295358;
+}
+#askMassi:hover,
+#massiTip:hover {
+  border-color: var(--cyan);
+}
+article {
+  background: radial-gradient(
+    ellipse at 50% 49%,
+    #3b315b 0%,
+    #1d1b2e 44%,
+    #101119 75%
+  );
+  height: calc(100dvh - 70px);
+  min-height: 655px;
+}
+article > nav:first-child > div {
+  flex: 1;
+  min-width: 130px;
+}
+#tint {
+  padding: 2px;
+  width: 40px;
+  height: 30px;
+}
+#view {
+  min-height: 230px;
+}
+aside {
+  background: #171821;
+}
+#stats,
+#massi [role="log"] {
+  background: #101119;
+}
+#stats {
+  border-color: var(--line);
+}
+#stats div:last-child strong,
+summary {
+  color: var(--lime);
+}
+#status,
+#status small {
+  background: #153034;
+  color: #7af4ec;
+}
+#status.outside,
+#status.outside small {
+  background: #3c2923;
+  color: #ffbd93;
+}
+#massiTip,
+#massiTip:hover {
+  width: 100%;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  background: linear-gradient(110deg, #342850, #21222f);
+  color: white;
+  padding: 8px 10px;
+}
+#massiTip i {
+  margin-left: auto;
+}
+#advice {
+  display: block;
+  margin: 3px 0 0;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.m-reply {
+  background: #2b293c;
+}
+#massi .m-user {
+  background: #164548;
+}
+#massi .m-top strong {
+  color: var(--lime);
+}
+#gallery button {
+  overflow: hidden;
+}
+body:has(#welcome[open]) {
+  overflow: hidden;
+}
+#welcome {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 75% 55%, #33234f 0%, transparent 46%), #0e0f16;
+}
+#welcome::backdrop {
+  background: #0e0f16;
+  backdrop-filter: none;
+}
+.splash {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 88%);
+  margin: auto;
+  padding: clamp(20px, 5vh, 52px) 0;
+}
+.splashTop,
+.splashBottom,
+.hero,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.splashBottom {
+  border-top: 1px solid #ffffff20;
+  padding-top: 18px;
+  color: #aaadbf;
+  font-size: 13px;
+  gap: 12px;
+}
+#skipWelcome {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+#welcomeAsk {
+  background: none;
+  color: var(--cyan);
+  border: 0;
+  white-space: nowrap;
+  padding: 10px 0;
+}
+.hero {
+  flex: 1;
+  padding: 32px 0;
+}
+.intro {
+  width: 54%;
+  position: relative;
+  z-index: 1;
+}
+.intro b {
+  color: var(--cyan);
+  letter-spacing: 1.6px;
+}
+#welcomeTitle {
+  font-size: clamp(44px, 6.1vw, 84px);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  margin: 24px 0;
+  font-weight: 750;
+}
+#welcomeTitle em {
+  font-style: normal;
+  color: var(--lime);
+}
+.intro p {
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.6;
+  color: #c2c4d4;
+  max-width: 460px;
+  margin: 0 0 32px;
+}
+.actions {
+  justify-content: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions button {
+  font-size: 15px;
+  padding: 16px 22px;
+}
+.stage {
+  width: 46%;
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.stage:before,
+.stage:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+}
+.stage:before {
+  inset: -9%;
+  background:
+    linear-gradient(#bfa1ff24 1px, transparent 1px),
+    linear-gradient(90deg, #bfa1ff24 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse, #000 36%, transparent 72%);
+}
+.stage:after {
+  width: 93%;
+  height: 14%;
+  bottom: 3%;
+  border-radius: 50%;
+  border: 1px solid #ad79ff90;
+  box-shadow:
+    0 0 50px #9646ff75,
+    inset 0 0 36px #833eff66;
+  background: #150f23;
+}
+.stage img {
+  width: 94%;
+  max-height: 62dvh;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 15px #05051277);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #welcome[open] .hero {
+    animation: appear 0.5s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+@media (max-width: 850px) {
+  header {
+    padding: 12px;
+    gap: 6px;
+  }
+  #home {
+    width: 100%;
+    min-height: 38px;
+  }
+  #askMassi {
+    top: 9px;
+  }
+  article {
+    height: auto;
+    min-height: auto;
+    padding: 16px;
+  }
+  #view {
+    min-height: 45dvh;
+  }
+  #stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #stats strong {
+    font-size: 18px;
+  }
+  .splash {
+    width: 90%;
+    padding: 18px 0;
+  }
+  .hero {
+    flex-direction: column-reverse;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 0;
+  }
+  .stage {
+    width: min(72%, 350px);
+  }
+  .stage img {
+    max-height: 34dvh;
+  }
+  .intro {
+    width: 100%;
+    margin-top: 15px;
+  }
+  .intro b {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  #welcomeTitle {
+    font-size: clamp(36px, 10vw, 62px);
+    margin: 14px 0;
+  }
+  .intro p {
+    margin: 0 auto 20px;
+    font-size: 15px;
+  }
+  .actions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 14px 12px;
+  }
+  .splashBottom {
+    font-size: 11px;
+    padding-top: 8px;
+  }
+}
+@media (max-width: 390px) {
+  .wordmark {
+    font-size: 18px;
+  }
+  #askMassi {
+    font-size: 12px;
+    padding-right: 8px;
+  }
+  #askMassi img {
+    width: 34px;
+  }
+  #askMassi {
+    top: 14px;
+  }
+  #askMassi span {
+    display: none;
+  }
+  header button {
+    padding: 7px;
+  }
+  article > nav:first-child > div {
+    min-width: 100%;
+  }
+}
+@media print {
+  body,
+  main,
+  aside,
+  article,
+  header {
+    background: white !important;
+    color: black !important;
+  }
+  #welcome[open],
+  #home,
+  #massiTip {
+    display: none;
+  }
+  article {
+    height: auto;
+    min-height: 0;
+  }
+}
+#bar button {
+  flex: none;
+}
+#bar input {
+  flex: 1;
+}
+@media (min-width: 355px) and (max-width: 390px) {
+  #askMassi span {
+    display: inline;
+  }
+}
+@media (min-width: 851px) and (max-width: 1060px) {
+  header small {
+    display: none;
+  }
+  #stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  article {
+    min-height: 770px;
   }
 }

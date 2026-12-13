@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
@@ -247,11 +247,59 @@
     }
     /*theme*/
   </style>
+  <dialog id="welcome" aria-labelledby="welcomeTitle">
+    <div class="splash">
+      <div class="splashTop">
+        <div class="wordmark"><i class="mark"></i> Massivit Studio</div>
+        <button id="skipWelcome" aria-label="Close">✕</button>
+      </div>
+      <div class="hero">
+        <div class="intro">
+          <b data-en="MASSIVIT 1800   /   3D PRINT SIMULATOR"
+            >MASSIVIT 1800 / SIMULATEUR 3D</b
+          >
+          <h1 id="welcomeTitle">
+            <span data-en="Welcome to">Bienvenue dans</span><br />Massivit
+            <em>Studio</em>
+          </h1>
+          <p
+            data-en="I’m Massi, your 3D printing assistant. Let’s check the fit, explore orientations and estimate your print cost."
+          >
+            Je suis Massi, ton assistant d’impression 3D. Vérifions ensemble les
+            dimensions, l’orientation et le coût de ta pièce.
+          </p>
+          <div class="actions">
+            <button
+              id="enterStudio"
+              class="primary"
+              autofocus
+              data-en="Enter studio  →"
+            >
+              Ouvrir le studio →
+            </button>
+            <button id="welcomeUpload" data-en="↑  Import STL / OBJ">
+              ↑ Importer STL / OBJ
+            </button>
+          </div>
+        </div>
+        <div class="stage"><img alt="Massi" id="welcomeMassi" /></div>
+      </div>
+      <div class="splashBottom">
+        <span data-en="Your 3D files stay on this device."
+          >Tes fichiers 3D restent sur cet appareil.</span
+        ><button id="welcomeAsk" data-en="Ask Massi ↗">
+          Demander à Massi ↗
+        </button>
+      </div>
+    </div>
+  </dialog>
   <header>
-    <strong><i>◩</i> Massivit Studio</strong
-    ><small> / &nbsp; 1800 &nbsp; · &nbsp; CONCEPT</small
-    ><span style="flex: 1"></span
-    ><button id="askMassi" aria-haspopup="dialog"><img alt="" width="44"/>Massi</button><button id="share" data-en="Share">Partager</button
+    <button id="home" class="wordmark" aria-label="Welcome">
+      <i class="mark"></i> Massivit Studio</button
+    ><small>1800 &nbsp; / &nbsp; SIMULATOR</small><span style="flex: 1"></span
+    ><button id="askMassi" aria-haspopup="dialog">
+      <img alt="" width="44" /><span data-en="Ask Massi">Massi</span></button
+    ><button id="share" data-en="Share">Partager</button
     ><button id="lang">EN</button><button id="pdf">PDF ↗</button
     ><button class="primary" id="upload" data-en="↑ STL / OBJ">
       ↑ STL / OBJ</button
@@ -270,7 +318,7 @@
           <option>Ripple 02</option>
           <option>Orbit 03</option>
           <option>Trophy</option>
-          <option>Parfum</option>
+          <option>Perfume</option>
           <option>Pavilion</option>
           <option>Chess</option>
           <option>Totem</option>
@@ -280,7 +328,7 @@
       <section>
         <small data-en="Drop STL or OBJ · Local processing · 60 MB"
           >Déposez un STL ou OBJ · Traitement local · 60 Mo</small
-        ><input type="color" value="#088d97" id="tint" aria-label="Color" />
+        ><input type="color" value="#0acacc" id="tint" aria-label="Color" />
       </section>
       <div id="error" role="alert"></div>
       <div id="view"></div>
@@ -319,7 +367,12 @@
           <option data-en="Gloss">Laque</option>
         </select>
       </section>
-      <div id="advice"></div>
+      <button id="massiTip" aria-haspopup="dialog">
+        <img alt="" width="58" /><span
+          ><b data-en="MASSI  /  PART CHECK">MASSI / VÉRIFICATION</b
+          ><span id="advice"></span></span
+        ><i>↗</i>
+      </button>
       <details id="build">
         <summary data-en="Build plate · Multiple objects">
           Plateau · Plusieurs objets

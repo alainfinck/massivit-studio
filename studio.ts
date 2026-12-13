@@ -1,3 +1,5 @@
+import hello from "./massi.webp";
+import search from "./massi-search.webp";
 import { setupMassi } from "./massi";
 import QRCode from "qrcode";
 import { machine, object } from "./showcase";
@@ -67,7 +69,7 @@ const chamber = new T.LineSegments(
   }),
 );
 chamber.position.y = 900;
-const grid = new T.GridHelper(1450, 20, 0x39e9ce, 0x426273);
+const grid = new T.GridHelper(1450, 20, 0x49e6e9, 0x605782);
 grid.scale.z = 1110 / 1450;
 const clip = new T.Plane(new T.Vector3(0, -1, 0), 1801);
 const mat = new T.MeshStandardMaterial({
@@ -180,7 +182,7 @@ function update() {
   mesh.position.add(shift);
   mesh.position.y += quote.dimensions[2] / 2;
   $("slider").value = $("h").value;
-  $("status").style.background = quote.fits ? "#dcf7ed" : "#ffe6ce";
+  $("status").classList.toggle("outside", !quote.fits);
   $("status").innerHTML =
     "<strong>" +
     quote.dimensions.map(Math.round).join(" × ") +
@@ -266,7 +268,10 @@ $("auto").onclick = () => {
     axis = "";
     setHeight(result.height);
   } catch (e) {
-    $("error").textContent = e.message;
+    $("error").textContent = tr(
+      e.message,
+      "No flat face detected. Choose an orientation manually.",
+    );
   }
 };
 $("slider").oninput = () => setHeight(+$("slider").value);
@@ -611,7 +616,10 @@ async function files(list) {
       m.position.y = item.size[2] / 2;
       addCopy(m, f.name);
     } catch (e) {
-      $("error").textContent = f.name + " · " + e.message;
+      $("error").textContent =
+        f.name +
+        " · " +
+        tr(e.message, "Invalid STL/OBJ or file too large (60 MB).");
     }
   }
   if (rest.length) arrange();
@@ -829,7 +837,7 @@ async function start() {
     $("demo").selectedIndex = j;
   await demo();
   if (!params.has("d")) return;
-  if (params.get("en") === "1") $("lang").click();
+
   const i = placements(model.size, scale).findIndex(
     (p) => p.axis === params.get("axis"),
   );
@@ -851,7 +859,6 @@ async function start() {
   update();
   frame();
 }
-start();
 setupMassi(() => {
   if (!model || !quote || document.querySelector("aside input:invalid")) return;
   return {
@@ -860,3 +867,31 @@ setupMassi(() => {
     placements: placements(model.size, scale),
   };
 });
+
+const welcome = $("welcome");
+$("welcomeMassi").src = hello;
+$("massiTip").querySelector("img").src = search;
+$("massiTip").onclick = () => $("askMassi").click();
+$("home").onclick = () => welcome.showModal();
+$("skipWelcome").onclick = $("enterStudio").onclick = () => welcome.close();
+$("welcomeUpload").onclick = () => {
+  welcome.close();
+  $("upload").click();
+};
+$("welcomeAsk").onclick = () => {
+  welcome.close();
+  $("askMassi").click();
+};
+welcome.onclose = () => {
+  try {
+    sessionStorage.setItem("massivit.welcome", "seen");
+  } catch {}
+};
+const shared = new URLSearchParams(location.hash.slice(1));
+if (shared.get("en") !== "0") $("lang").click();
+let seen = false;
+try {
+  seen = sessionStorage.getItem("massivit.welcome") === "seen";
+} catch {}
+if (!seen && !shared.has("d")) welcome.showModal();
+start();
