@@ -1,3 +1,4 @@
+import { setupOrders } from "./orders";
 import { placementIcon } from "./placement-icon";
 import hello from "./massi.webp";
 import search from "./massi-search.webp";
@@ -926,14 +927,16 @@ async function start() {
   update();
   frame();
 }
-setupMassi(() => {
+function snapshot() {
   if (!model || !quote || document.querySelector("aside input:invalid")) return;
   return {
     quote,
     quantity: +$("qty").value,
     placements: placements(model.size, scale),
   };
-});
+}
+setupMassi(snapshot);
+setupOrders(snapshot);
 
 const welcome = $("welcome");
 $("welcomeMassi").src = hello;

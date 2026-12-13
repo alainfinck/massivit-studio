@@ -65,3 +65,13 @@ test("six rotations keep scale and identify an oversize depth", () => {
   assert.equal(rows[1].parts, 2);
   assert.equal(rows[0].maxHeight, 1800);
 });
+
+import { nearby } from "./network";
+test("fictional studios are sorted by distance without losing their map ids", () => {
+  const results = nearby([45.8, 4.7]);
+  assert.equal(results[0].shop[0], "Lyon");
+  assert.ok(results[0].km! > 10 && results[0].km! < 13);
+  assert.ok(results.every((r, i) => !i || r.km! >= results[i - 1].km!));
+  assert.equal(nearby([-37, -179])[0].shop[0], "Auckland");
+  assert.equal(nearby().find((r) => r.id === results[0].id)?.shop[0], "Lyon");
+});

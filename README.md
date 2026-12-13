@@ -20,3 +20,7 @@ Built with Three.js (see THREE-LICENSE.txt).
 The two mascot images are bundled into index.html. Local shortcuts read the active estimate without sending data. Free-form chat on GitHub Pages sends the last three AI exchanges and the typed question through the separate Vercel function to OpenRouter (free models only). No automatic model, file name or price uploads. Reload or clear to forget the conversation in the page. Availability and accuracy vary. Local shortcuts also work offline.
 
 Deploy API changes separately from massi-service with vercel --prod. Configure OPENROUTER_API_KEY only in Vercel production. Origin filtering and a per-instance IP throttle are best effort, not authentication.
+
+## Demo print network
+
+The 34 print studios are fictional. Use the optional browser location or a city centre to sort by great-circle distance. The demo sends no order or location data to a studio. The map uses [Natural Earth land polygons at 1:110m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson), projected to a 3600 × 1800 equirectangular SVG path in land.json.
