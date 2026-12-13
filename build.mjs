@@ -10,10 +10,11 @@ const js = (
 ).outputFiles[0].text;
 writeFileSync(
   "index.html",
-  readFileSync("layout.html", "utf8").replace("/*bundle*/", () =>
-    js.replaceAll("</script", "<\\/script"),
-  ) +
+  readFileSync("layout.html", "utf8")
+    .replace("/*theme*/", readFileSync("theme.css", "utf8"))
+    .replace("/*bundle*/", () => js.replaceAll("</script", "<\\/script")) +
     "<!--" +
     readFileSync("THREE-LICENSE.txt") +
+    readFileSync("QR-LICENSE.txt", "utf8") +
     "-->",
 );

@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>Forma Studio · Massivit 1800</title>
+  /><title>Massivit Studio · Massivit 1800</title>
   <style>
     * {
       box-sizing: border-box;
@@ -245,15 +245,17 @@
         print-color-adjust: exact;
       }
     }
+    /*theme*/
   </style>
   <header>
-    <strong><i>◩</i> Forma Studio</strong
-    ><small> / &nbsp; MASSIVIT 1800 &nbsp; · &nbsp; CONCEPT</small
-    ><span style="flex: 1"></span><button id="lang">EN</button
-    ><button id="pdf">PDF ↗</button
-    ><button class="primary" id="upload" data-en="↑ Import 3D">
-      ↑ Importer en 3D</button
-    ><input id="file" hidden type="file" accept=".obj,.stl" />
+    <strong><i>◩</i> Massivit Studio</strong
+    ><small> / &nbsp; 1800 &nbsp; · &nbsp; CONCEPT</small
+    ><span style="flex: 1"></span
+    ><button id="share" data-en="Share">Partager</button
+    ><button id="lang">EN</button><button id="pdf">PDF ↗</button
+    ><button class="primary" id="upload" data-en="↑ STL / OBJ">
+      ↑ STL / OBJ</button
+    ><input multiple id="file" hidden type="file" accept=".obj,.stl" />
   </header>
   <main>
     <article>
@@ -262,10 +264,17 @@
           <b>GDP &nbsp; / &nbsp; 3D STUDIO</b>
           <h1 id="name"></h1>
         </div>
-        <select id="demo" aria-label="Demo">
+        <button id="library" data-en="Library">Bibliothèque</button
+        ><select id="demo" aria-label="Demo">
           <option>Helix 01</option>
           <option>Ripple 02</option>
           <option>Orbit 03</option>
+          <option>Trophy</option>
+          <option>Parfum</option>
+          <option>Pavilion</option>
+          <option>Chess</option>
+          <option>Totem</option>
+          <option>Lounge</option>
         </select>
       </nav>
       <section>
@@ -276,7 +285,10 @@
       <div id="error" role="alert"></div>
       <div id="view"></div>
       <nav id="tools">
-        <button id="reset">↺ 3D</button
+        <button id="machine" data-en="Machine">Machine</button
+        ><button id="door" data-en="Doors">Portes</button
+        ><button id="explode" data-en="Split view">Éclaté</button
+        ><button id="show">Showroom</button><button id="reset">↺ 3D</button
         ><button id="top" data-en="Top">Dessus</button
         ><button id="spin">360°</button
         ><button id="bed" data-en="Chamber">Volume</button
@@ -297,6 +309,78 @@
       <footer id="stats"></footer>
     </article>
     <aside>
+      <section>
+        <b data-en="SURFACE">SURFACE</b
+        ><select id="surface">
+          <option data-en="Satin">Satin</option>
+          <option>Bronze</option>
+          <option data-en="Gold">Or</option>
+          <option data-en="Primer">Apprêt</option>
+          <option data-en="Gloss">Laque</option>
+        </select>
+      </section>
+      <div id="advice"></div>
+      <details id="build">
+        <summary data-en="Build plate · Multiple objects">
+          Plateau · Plusieurs objets
+        </summary>
+        <p
+          data-en="Add the current object or several files at once. Estimates refer to the active object only."
+        >
+          Ajoute l’objet courant ou plusieurs fichiers en une fois. Les
+          estimations concernent uniquement l’objet actif.
+        </p>
+        <button id="copy" data-en="+ Duplicate">+ Dupliquer</button>
+        <button id="pack" data-en="Arrange">Organiser</button>
+        <label
+          ><span data-en="Object">Objet</span
+          ><select id="items"></select
+        ></label>
+        <label>X (mm)<input type="range" id="mx" min="-725" max="725" /></label>
+        <label>Y (mm)<input type="range" id="my" min="-555" max="555" /></label>
+        <label
+          ><span data-en="Scale %">Échelle %</span
+          ><input type="range" id="ms" min="5" max="200"
+        /></label>
+        <button id="turn">↻ 90°</button>
+        <button id="remove" data-en="Remove copy">Retirer la copie</button>
+        <button id="clear" data-en="Reset plate">Vider le plateau</button>
+        <div id="warn"></div>
+      </details>
+      <details>
+        <summary data-en="Business · Return on investment">
+          Business · Rentabilité
+        </summary>
+        <label
+          ><span data-en="Sale per batch (€)">Vente par lot (€)</span
+          ><input id="sale" type="number" min="0" value="2200"
+        /></label>
+        <label
+          ><span data-en="Other costs per batch (€)"
+            >Autres frais par lot (€)</span
+          ><input id="extra" type="number" min="0" value="150"
+        /></label>
+        <label
+          ><span data-en="Alternative per batch (€)"
+            >Alternative par lot (€)</span
+          ><input id="alt" type="number" min="0" value="1900"
+        /></label>
+        <label
+          ><span data-en="Batches per month">Lots par mois</span
+          ><input id="jobs" type="number" min="1" value="4"
+        /></label>
+        <label
+          ><span data-en="Investment (€)">Investissement (€)</span
+          ><input id="invest" type="number" min="0" value="100000"
+        /></label>
+        <div id="profit"></div>
+        <small
+          data-en="Illustrative inputs. Simple payback from savings, excluding financing."
+          >Exemple modifiable. Amortissement simple sur économies, hors
+          financement.</small
+        >
+      </details>
+      <hr />
       <h2 data-en="01　Dimensions">01　Dimensions</h2>
       <label
         ><span data-en="Height (mm)">Hauteur (mm)</span
@@ -364,6 +448,21 @@
       </p>
     </aside>
   </main>
+  <dialog id="modal">
+    <form method="dialog"><button style="float: right">✕</button></form>
+    <h2 id="heading"></h2>
+    <div id="gallery"></div>
+    <div id="sharing">
+      <canvas
+        style="position: static; width: 208px; height: 208px"
+        id="qr"
+      ></canvas
+      ><input id="link" readonly /><button id="copyLink" data-en="Copy link">
+        Copier le lien
+      </button>
+      <p id="notice"></p>
+    </div>
+  </dialog>
   <script>
     /*bundle*/
   </script>
