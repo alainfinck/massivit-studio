@@ -1,6 +1,6 @@
 import fabeon from "./fabeon.webp";
 import land from "./land.json";
-import { nearby, shops, type Point } from "./network";
+import { fabeonIllkirch, nearby, shops, type Point } from "./network";
 import massi from "./massi.webp";
 
 export function setupOrders(snapshot) {
@@ -66,7 +66,7 @@ export function setupOrders(snapshot) {
       atlas = find("atlas"),
       pin = find("originPin");
     let point: Point | undefined,
-      selected = 0,
+      selected = shops.indexOf(fabeonIllkirch),
       zoom = 1;
     const status = find("geoStatus");
     function position(el: HTMLElement, lat: number, lon: number) {
@@ -183,7 +183,7 @@ export function setupOrders(snapshot) {
       );
       const [city, studio] = shops[id];
       const logo = find("shopLogo") as HTMLImageElement;
-      logo.hidden = studio !== "Fabeon";
+      logo.hidden = shops[id] !== fabeonIllkirch;
       if (!logo.hidden) logo.src = fabeon;
       find("shopName").textContent = studio + " · " + city;
       find("shopInfo").textContent =

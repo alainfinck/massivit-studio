@@ -1,9 +1,10 @@
 export type Point = [number, number];
 export type Shop = [string, string, number, number];
 // Demo studios, latitude then longitude.
+export const fabeonIllkirch: Shop = ["Illkirch", "Fabéon", 48.52174, 7.742132];
 export const shops: Shop[] = [
   ["Paris", "Atelier Seine", 48.86, 2.35],
-  ["Illkirch", "Fabeon", 48.52174, 7.742132],
+  fabeonIllkirch,
   ["Lyon", "Rhône Form", 45.76, 4.84],
   ["London", "Thames Works", 51.51, -0.13],
   ["Berlin", "Spree Layers", 52.52, 13.4],
