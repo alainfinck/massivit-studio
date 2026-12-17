@@ -1785,8 +1785,8 @@ body > #massiLoading {
   }
 }
 
-.mobileDiscover { display: inline-flex; gap: 9px; align-items: center; color: #8de8e3; text-decoration: none; font-size: 13px; font-weight: 700; margin: 0 0 22px; }
-.mobileDiscover:hover { color: #c4f43a; }
+.mobileDiscover { display: inline-flex; gap: 11px; align-items: center; color: #e8ffff; background: #254451; border: 1px solid #65d8d5; border-radius: 12px; padding: 13px 17px; text-decoration: none; font-size: 15px; font-weight: 750; margin: 0 0 22px; box-shadow: 0 0 24px #48d9d21f; transition: background .2s, transform .2s; }
+.mobileDiscover:hover, .mobileDiscover:focus-visible { color: #fff; background: #32616b; transform: translateY(-2px); outline: 2px solid #a7f8ef; outline-offset: 3px; }
 
   </style>
   <div id="massiLoading" role="status" hidden>
@@ -1834,7 +1834,7 @@ body > #massiLoading {
             Je suis Massi, ton assistant d’impression 3D. Vérifions ensemble les
             dimensions, l’orientation et le coût de ta pièce.
           </p>
-          <a class="mobileDiscover" href="mobile.html">▣ <span data-en="Discover the mobile app">Découvrir l’application mobile</span> ↗</a>
+          <a class="mobileDiscover" href="mobile.html"><svg aria-hidden="true" width="19" height="24" viewBox="0 0 24 28" fill="none"><rect x="4" y="1" width="16" height="26" rx="4" stroke="currentColor" stroke-width="2"/><path d="M10 4h4M10 23h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span data-en="Discover the mobile app">Découvrir l’application mobile</span> ↗</a>
           <div class="actions">
             <button
               id="enterStudio"
