@@ -292,6 +292,7 @@
             Je suis Massi, ton assistant d’impression 3D. Vérifions ensemble les
             dimensions, l’orientation et le coût de ta pièce.
           </p>
+          <a class="mobileDiscover" href="mobile.html">▣ <span data-en="Discover the mobile app">Découvrir l’application mobile</span> ↗</a>
           <div class="actions">
             <button
               id="enterStudio"
@@ -314,7 +315,7 @@
             aria-label="Massi"
           >
             <defs>
-              <image id="welcomeMassi" width="550" height="550" />
+              
               <clipPath id="robotBody">
                 <path
                   d="M0 0H550V550H0V263H41Q64 269 79 247L99 246V194H72L67 158H0Z"
@@ -336,7 +337,7 @@
               fill="url(#columnShade)"
               d="M71 178L76 178V193H101V249H75V212Z"
             />
-            <use href="#welcomeMassi" clip-path="url(#robotBody)" />
+            <image class="welcomeMassi" width="550" height="550" clip-path="url(#robotBody)" />
             <ellipse
               cx="60"
               cy="254"
@@ -346,7 +347,7 @@
               fill="#262428"
             />
             <g class="wave">
-              <use href="#welcomeMassi" clip-path="url(#robotGlove)" />
+              <image class="welcomeMassi" width="550" height="550" clip-path="url(#robotGlove)" />
             </g>
           </svg>
         </div>

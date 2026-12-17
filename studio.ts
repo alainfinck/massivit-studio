@@ -1099,32 +1099,29 @@ const stage = welcome.querySelector(".stage");
 const loader = $("massiLoading");
 stage.append(loader);
 loader.hidden = false;
-const mascot = $("welcomeMassi") as SVGImageElement;
+const mascot = new Image();
+const mascotImages = stage.querySelectorAll<SVGImageElement>(".welcomeMassi");
 function mascotReady() {
   clearTimeout(loadLimit);
+  mascotImages.forEach((image) => image.setAttribute("href", hello));
   stage.classList.add("ready");
   loader.hidden = true;
 }
 function mascotFallback() {
   clearTimeout(loadLimit);
   loader.classList.add("fallback");
+  const message = loader.querySelector("span");
+  if (message) message.textContent = document.documentElement.lang === "fr"
+    ? "Impossible de charger Massi. Rechargez la page."
+    : "Could not load Massi. Please reload the page.";
 }
 const loadLimit = window.setTimeout(mascotFallback, 8000);
-mascot.addEventListener("error", mascotFallback, { once: true });
-mascot.addEventListener(
-  "load",
-  async () => {
-    // Wait for the displayed SVG resource, even if a chat avatar is already cached.
-    try {
-      await mascot.decode?.();
-    } catch {
-      /* Some engines only signal load for SVG images. */
-    }
-    mascotReady();
-  },
-  { once: true },
-);
-mascot.setAttribute("href", hello);
+mascot.onerror = mascotFallback;
+mascot.onload = async () => {
+  try { await mascot.decode(); } catch { /* The loaded image can still be displayed. */ }
+  mascotReady();
+};
+mascot.src = hello;
 $("massiTip").querySelector("img").src = search;
 $("massiTip").onclick = () => $("askMassi").click();
 $("home").onclick = () => welcome.showModal();

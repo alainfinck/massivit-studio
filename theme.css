@@ -1516,7 +1516,6 @@ body > #massiLoading {
   border-radius: 4px;
   background: var(--lime);
 }
-#massiLoading.fallback span,
 #massiLoading.fallback .loadingTrack {
   display: none;
 }
@@ -1538,3 +1537,6 @@ body > #massiLoading {
     gap: 6px;
   }
 }
+
+.mobileDiscover { display: inline-flex; gap: 9px; align-items: center; color: #8de8e3; text-decoration: none; font-size: 13px; font-weight: 700; margin: 0 0 22px; }
+.mobileDiscover:hover { color: #c4f43a; }
